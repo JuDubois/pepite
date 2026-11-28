@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pépite
 
-## Getting Started
+App de développement personnel, construite avec Next.js, TypeScript, Tailwind CSS 4 et Supabase Auth.
 
-First, run the development server:
+## Démarrer
 
-```bash
+```sh
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Compléter les valeurs Supabase dans `.env.local`. `NEXT_PUBLIC_SITE_URL` est l’adresse de **l’app**. En développement, Pépite utilise `http://localhost:3000`, conformément aux réglages Supabase conservés. Si ce port est occupé, arrêter l’autre serveur avant de démarrer Pépite. Redémarrer le serveur après une modification des variables. En production, remplacer cette adresse par le domaine de l’app et adapter les URL dans Supabase.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Dans Supabase, **Authentication → URL Configuration** :
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Site URL : l’adresse de l’app ;
+- Redirect URLs : ajouter cette même adresse suivie de `/auth/callback`.
 
-## Learn More
+Garder le modèle de confirmation standard et la confirmation des adresses e-mail activée. Aucun accès administrateur Supabase ni clé secrète n’est nécessaire au code de l’app.
 
-To learn more about Next.js, take a look at the following resources:
+## Comment fonctionne l’inscription
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. `/inscription` envoie l’e-mail et le mot de passe à la Server Action `signup`. Les champs sont contrôlés dans le navigateur et sur le serveur. Le mot de passe doit contenir au moins 8 caractères ; Supabase peut imposer des règles supplémentaires.
+2. `signUp` crée le compte et demande l’envoi du lien de confirmation. La page affiche les instructions pour consulter l’e-mail. Si la confirmation est désactivée dans le projet, la session reçue est utilisée directement.
+3. Après le clic dans l’e-mail, Supabase confirme l’adresse et revient sur `/auth/callback?code=…`.
+4. Le Route Handler échange ce code contre une session avec `exchangeCodeForSession`. Le client serveur enregistre les cookies, puis redirige vers l’accueil. Le code est à usage unique : ouvrir le lien dans le navigateur et sur l’appareil ayant servi à s’inscrire.
+5. L’accueil vérifie la session avec `getClaims` avant d’afficher le message de bienvenue et le compte connecté. Le paramètre d’URL `inscription=1` ne prouve jamais, à lui seul, qu’un compte est connecté.
+6. Le Proxy existant renouvelle les cookies lorsque nécessaire. Le bouton de déconnexion ferme la session de ce navigateur.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Les formulaires restent des Server Components ; seul le bouton utilise `useFormStatus` côté navigateur pour afficher l’envoi en cours et éviter les clics répétés. Les erreurs sont des codes connus dans l’URL, jamais le message brut de Supabase ni le mot de passe.
 
-## Deploy on Vercel
+## Vérifier le parcours
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- S’inscrire, consulter l’e-mail et ouvrir le lien dans le même navigateur : l’accueil doit afficher le compte connecté et le message de bienvenue.
+- Recharger l’accueil : la session doit être conservée.
+- Se déconnecter, puis se reconnecter avec les mêmes identifiants.
+- Ouvrir `/auth/callback` sans code ou réutiliser un lien : un message explicatif doit apparaître sur la connexion.
+- Un e-mail invalide ou un mot de passe de moins de 8 caractères doit être refusé, y compris lors d’une soumission directe au serveur.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Avec le service d’e-mail par défaut de Supabase, tester avec une adresse membre de l’équipe du projet. L’envoi est actuellement limité à 2 e-mails par heure. Pour ouvrir l’inscription à d’autres personnes, configurer un fournisseur SMTP dans Supabase ; le code d’inscription reste le même.
+
+Documentation : [envoi des e-mails](https://supabase.com/docs/guides/auth/auth-smtp), [retour de confirmation PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow).
+
+## Garder la base Supabase active
+
+Sur l’offre gratuite, Supabase met le projet en pause après 7 jours sans activité. Le workflow `.github/workflows/supabase-keep-alive.yml` interroge la base chaque jour à 06:17 UTC pour l’éviter.
+
+Mise en place, une seule fois :
+
+1. Dans Supabase, **SQL Editor** : exécuter `supabase/migrations/20261128000000_keep_alive.sql`. Il crée la fonction `public.keep_alive()`, qui renvoie simplement l’heure du serveur.
+2. Dans GitHub, **Settings → Secrets and variables → Actions** : ajouter `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`, avec les mêmes valeurs que dans `.env.local`.
+3. Dans l’onglet **Actions**, lancer « Supabase keep-alive » avec **Run workflow** pour vérifier qu’il réussit.
+
+GitHub désactive les tâches planifiées d’un dépôt public après 60 jours sans commit et prévient par e-mail ; il suffit alors de réactiver le workflow dans l’onglet **Actions**. Un projet déjà en pause se relance depuis le tableau de bord Supabase.
+
+## Vérifications de code
+
+```sh
+npm run lint
+npx tsc --noEmit --incremental false
+npm run build
+```
+
+Les pépites sont encore gérées en mémoire dans le composant d’apprentissage. Leur sauvegarde en base et leurs règles d’accès constituent l’étape suivante.
