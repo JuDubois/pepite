@@ -1,11 +1,18 @@
-export default function Sanctuaire() {
-  return (
-    <section className="flex flex-col gap-4">
-      <p className="label-caps text-gold-ink">Bientôt</p>
-      <h1 className="font-display text-[32px] leading-tight font-semibold">Le Sanctuaire</h1>
-      <p className="rounded-3xl bg-surface-container p-4 text-lg">
-        Un bocal où déposer les charges du jour, pour les laisser s’envoler. Il arrive dans une prochaine étape.
-      </p>
-    </section>
-  );
+import SanctuaryView from "@/components/SanctuaryView";
+import { loadChildren } from "@/lib/supabase/children";
+import { requireUser } from "@/lib/supabase/require-user";
+
+export default async function Sanctuaire() {
+  const { supabase } = await requireUser();
+
+  const [{ data, error }, family] = await Promise.all([
+    supabase
+      .from("pepites")
+      .select("id, content, format, created_at, child_id")
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    loadChildren(supabase),
+  ]);
+
+  return <SanctuaryView pepites={data ?? []} kids={family.children} loadFailed={Boolean(error || family.error)} />;
 }

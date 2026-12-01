@@ -34,28 +34,6 @@ function recentBirthdays(kids: Child[], now: Date) {
   });
 }
 
-// Série de jours où l’on a respiré ET noté une pépite. Comme dans le
-// prototype, un seul jour manqué ne casse pas la série ; deux, si.
-function streakOf(pepiteDays: Set<string>, breathDays: Set<string>, now: Date) {
-  const today = localDayKey(now);
-  const cursor = new Date(now);
-  let streak = 0;
-  let missed = 0;
-
-  for (let i = 0; i < 120; i++) {
-    const key = localDayKey(cursor);
-    if (pepiteDays.has(key) && breathDays.has(key)) {
-      streak++;
-      missed = 0;
-    } else if (key !== today) {
-      missed++;
-      if (missed >= 2) break;
-    }
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  return streak;
-}
 
 export default function HomeView({
   welcome,
@@ -86,7 +64,6 @@ export default function HomeView({
   const pepiteDays = new Set(pepiteTimes.map((iso) => localDayKey(new Date(iso))));
   const breathDays = new Set(breathTimes.map((iso) => localDayKey(new Date(iso))));
   const activeDays = new Set([...pepiteDays, ...breathDays]).size;
-  const streak = period ? streakOf(pepiteDays, breathDays, now) : 0;
   const serenity = serenityLevel(activeDays);
   const night = period === "s" || period === "n";
 
@@ -98,21 +75,12 @@ export default function HomeView({
   return (
     <>
       <header className="flex items-center gap-3">
-        <span className="grid size-12 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#F9D3E3,#D6CCF8)] text-[#6B4FD0] shadow-[0_6px_16px_rgba(120,90,220,0.2)]">
-          <Icon name="sparkles" size={22} />
+        <span className="grid size-11 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#F9D3E3,#D6CCF8)] text-[#6B4FD0] shadow-[0_6px_16px_rgba(120,90,220,0.2)]">
+          <Icon name="sparkles" size={20} />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-2xl leading-none font-semibold">
-            Pépite <span className="text-base text-gold">✦</span>
-          </p>
-          <p className="label-caps mt-1 text-gold-ink">✦ {text.caps}</p>
-        </div>
-        <span className="flex flex-none items-center gap-1.5 rounded-full border border-outline-soft bg-card px-3 py-1.5 text-xs font-bold">
-          {period ? text.pill : ""}
-          <span className="text-gold">
-            <Icon name={night ? "moon" : "sun"} size={16} />
-          </span>
-        </span>
+        <p className="flex-1 font-display text-2xl font-semibold">
+          Pépite <span className="text-base text-gold">✦</span>
+        </p>
         <Link
           href="/profil"
           aria-label="Profil"
@@ -135,21 +103,14 @@ export default function HomeView({
       )}
 
       {period && (
-        <div className="flex flex-col gap-2">
-          <p className="flex w-fit items-center gap-1.5 rounded-full border border-[#F5E1A4] bg-[#FFF6DA] px-3 py-1.5 text-xs font-bold text-gold-ink">
-            <span className="text-gold">✦</span> Bonjour • {text.mood}
-            {streak > 0 && <span className="text-ink-muted"> • série de {streak} jour{streak > 1 ? "s" : ""}</span>}
-          </p>
+        <div className="flex flex-col gap-1">
           <h1 className="font-display text-[32px] leading-tight font-semibold">
             {text.title} <span className="text-gold">✨</span>
           </h1>
-          <p className="text-ink-muted">
-            <b className="text-teal-ink">
-              {sparkCount === 0
-                ? "Aucune étincelle encore"
-                : `${sparkCount} petite${sparkCount > 1 ? "s" : ""} étincelle${sparkCount > 1 ? "s" : ""}`}
-            </b>{" "}
-            {sparkCount === 0 ? "aujourd’hui. La première est la plus douce à trouver." : text.subtitle}
+          <p className="font-quote text-xl text-ink-muted italic">
+            {sparkCount === 0
+              ? "Ton ciel s’éveille tout doucement."
+              : `${sparkCount} étincelle${sparkCount > 1 ? "s" : ""} dans ton ciel aujourd’hui.`}
           </p>
         </div>
       )}

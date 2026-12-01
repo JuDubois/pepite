@@ -72,10 +72,10 @@ Les écrans connectés sont dans `app/(app)/`, qui redirige vers `/connexion` sa
 - `/pepites` : voûte du mois où chaque jour forme une constellation, filtres par personne (ou par format sans enfant), liste par jour avec suppression ; `/pepites/nouvelle` : « Pour qui ? », formats selon le moment ou formats dédiés aux enfants ;
 - `/respiration` : cohérence cardiaque (1, 3 ou 5 minutes, cinq rythmes), le rythme choisi étant retenu sur l’appareil pour chaque moment ;
 - `/profil` : « Ma famille » (ajouter un enfant et son monde, changer de monde, retirer) et le compte ;
-- `/sanctuaire` (à venir).
+- `/sanctuaire` : le bocal à pépites, qui contient les pépites des jours passés (celles du jour y tombent le soir). Le secouer (bouton, ou mouvement du téléphone) fait remonter une pépite au hasard, filtrable par enfant. On peut aussi y déposer une charge : elle s’envole et n’est jamais enregistrée.
 
 Chaque enfant a un monde (mer, forêt, jungle) et une suite de constellations (`lib/children.ts`) : son signe du zodiaque d’abord s’il a un anniversaire (`lib/zodiac.ts`), puis les animaux de son monde. Chaque pépite qui lui est dédiée allume une étoile ; une constellation complète rejoint sa collection. Le jour de son anniversaire et les trois jours suivants, l’accueil lui offre la constellation de son signe.
 
 Les données sont dans Supabase, tables `pepites`, `breathing_sessions` et `children`. Sur un nouveau projet, exécuter dans le SQL Editor les fichiers de `supabase/migrations/` dans l’ordre. Les règles RLS limitent chaque compte à ses propres lignes ; une pépite ne peut viser qu’un enfant du même compte, et retirer un enfant supprime ses pépites.
 
-Prochaines étapes du prototype : anniversaire et constellations personnelles du parent, défis de la semaine, check-in nuit et humeur, mode « journée dure », Sanctuaire et bilan.
+Prochaines étapes du prototype : anniversaire et constellations personnelles du parent, défis de la semaine, check-in nuit et humeur, mode « journée dure » et bilan.

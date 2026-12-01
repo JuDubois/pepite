@@ -30,6 +30,24 @@
   --cta-ink: #1e1a3c;
   --bar: linear-gradient(90deg, #6ec6f0, #6fe0c8, #a58bef);
   --vault: linear-gradient(165deg, #1f2556 0%, #2c2c6c 55%, #44398a 100%);
+  /* Bocal du Sanctuaire, version jour. */
+  --jar-card: linear-gradient(165deg, #fffdf8 0%, #f7f2fb 60%, #eef4fc 100%);
+  --jar-ink: #1e1a3c;
+  --jar-muted: #6a6489;
+  --jar-label: #8a5a00;
+  --jar-pill: rgba(30, 26, 60, 0.06);
+  --jar-glass: rgba(255, 255, 255, 0.78);
+  --jar-stroke: #d9d2e6;
+  --jar-shine: rgba(190, 180, 215, 0.45);
+  --jar-dot: #e9c46a;
+  --jar-shadow: 0 14px 32px rgba(120, 100, 70, 0.1);
+  --star-1: #a78bfa;
+  --star-2: #e9b949;
+  --star-3: #60a5fa;
+  --star-4: #f59eb0;
+  --star-5: #4fc3b0;
+  --star-6: #818cf8;
+  --star-7: #f2c94c;
   --danger: #b3261e;
   --nav: #ffffff;
   --shadow: 0 8px 24px rgba(120, 100, 70, 0.07);
@@ -61,6 +79,23 @@
   --cta-ink: #06302b;
   --bar: linear-gradient(90deg, #5eead4, #7af0d0, #a99bff);
   --vault: linear-gradient(165deg, #141838 0%, #1b1f45 60%, #241f55 100%);
+  --jar-card: var(--vault);
+  --jar-ink: #ede9ff;
+  --jar-muted: #d8d3ff;
+  --jar-label: #c9c3ff;
+  --jar-pill: rgba(255, 255, 255, 0.1);
+  --jar-glass: rgba(37, 41, 90, 0.85);
+  --jar-stroke: #aeb8e6;
+  --jar-shine: rgba(255, 255, 255, 0.22);
+  --jar-dot: #ede9ff;
+  --jar-shadow: 0 18px 40px rgba(40, 30, 110, 0.3);
+  --star-1: #c4b5fd;
+  --star-2: #e9c46a;
+  --star-3: #7cc4f5;
+  --star-4: #f5f3ff;
+  --star-5: #67e8f9;
+  --star-6: #a5b4fc;
+  --star-7: #60a5fa;
   --danger: #ffb4ab;
   --nav: #12152c;
   --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
@@ -148,6 +183,22 @@ body {
   to { opacity: 1; transform: none; }
 }
 
+@keyframes jar-shake {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(-7deg) translateX(-4px); }
+  30% { transform: rotate(6deg) translateX(4px); }
+  45% { transform: rotate(-5deg) translateX(-3px); }
+  60% { transform: rotate(4deg) translateX(2px); }
+  75% { transform: rotate(-2deg); }
+}
+
+@keyframes float-away {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-140px) scale(0.4); }
+}
+
+.animate-jar-shake { animation: jar-shake 0.9s ease-in-out; transform-origin: 50% 90%; }
+.animate-float-away { animation: float-away 1.6s ease-out forwards; }
 .animate-twinkle { animation: twinkle 3s ease-in-out infinite; }
 .animate-glow { animation: glow 3s ease-in-out infinite; }
 .animate-rise-in { animation: rise-in 0.5s ease both; }
@@ -155,7 +206,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-twinkle,
   .animate-glow,
-  .animate-rise-in {
+  .animate-rise-in,
+  .animate-jar-shake,
+  .animate-float-away {
     animation: none !important;
   }
 }
