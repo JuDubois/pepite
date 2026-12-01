@@ -1,77 +1,80 @@
+"use client";
+
 import Link from "next/link";
-import SubmitButton from "@/components/SubmitButton";
-import { login } from "./actions";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import AuthShell, { inputClass } from "@/components/AuthShell";
+import { LOGIN_ERRORS, errorMessage, signIn } from "@/lib/auth";
 
-const errorMessages: Record<string, string> = {
-  "1": "La connexion a échoué. Vérifie ton e-mail et ton mot de passe.",
-  confirmation: "Ce lien n’a pas permis d’ouvrir ta session : il peut avoir expiré, avoir déjà été utilisé ou avoir été ouvert dans un autre navigateur. Si ton adresse est confirmée, connecte-toi ci-dessous. Sinon, recommence l’inscription.",
-  "email-non-confirme": "Confirme ton adresse avec le lien reçu par e-mail avant de te connecter.",
-  limite: "Trop de tentatives de connexion. Patiente avant de réessayer.",
-  service: "Le service de connexion est indisponible pour le moment. Réessaie un peu plus tard.",
-  deconnexion: "La déconnexion n’a pas abouti. Réessaie depuis l’accueil.",
-};
+function LoginForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [error, setError] = useState<string | null>(params.get("erreur"));
+  const [pending, setPending] = useState(false);
+  const loggedOut = params.get("deconnexion") === "1";
+  const message = errorMessage(LOGIN_ERRORS, error);
 
-export default async function Connexion({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    erreur?: string | string[];
-    deconnexion?: string | string[];
-  }>;
-}) {
-  const { erreur, deconnexion } = await searchParams;
-  const errorMessage =
-    typeof erreur === "string"
-      ? Object.hasOwn(errorMessages, erreur) ? errorMessages[erreur] : errorMessages["1"]
-      : null;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    const result = await signIn(String(form.get("email") ?? ""), String(form.get("password") ?? ""));
+    if (!result.error) {
+      router.replace("/");
+      return;
+    }
+    setError(result.error);
+    setPending(false);
+  }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-6 py-12">
-      <Link href="/" className="w-fit text-sm underline underline-offset-4">
-        Retour à Pépite
-      </Link>
-      <h1 className="text-3xl font-semibold">Se connecter</h1>
-
-      {errorMessage && (
-        <p role="alert" className="rounded-lg border border-red-400 p-4">
-          {errorMessage}
+    <>
+      {message && (
+        <p role="alert" className="rounded-3xl bg-peach p-4 text-peach-ink">
+          {message}
+        </p>
+      )}
+      {loggedOut && !message && (
+        <p role="status" className="rounded-3xl bg-mint p-4 text-teal-ink">
+          Tu es déconnecté·e. À bientôt sous les étoiles.
         </p>
       )}
 
-      {deconnexion === "1" && (
-        <p role="status">Tu es bien déconnecté.</p>
-      )}
-
-      <form action={login} className="flex flex-col gap-5">
-        <label className="flex flex-col gap-2">
-          E-mail
-          <input
-            type="email"
-            name="email"
-            autoComplete="email"
-            required
-            className="w-full rounded-lg border border-gray-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-          />
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-bold">E-mail</span>
+          <input name="email" type="email" autoComplete="email" required className={inputClass} />
         </label>
-        <label className="flex flex-col gap-2">
-          Mot de passe
-          <input
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            required
-            className="w-full rounded-lg border border-gray-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-          />
+        <label className="flex flex-col gap-1.5">
+          <span className="font-bold">Mot de passe</span>
+          <input name="password" type="password" autoComplete="current-password" required className={inputClass} />
         </label>
-        <SubmitButton label="Se connecter" pendingLabel="Connexion en cours…" />
+        <button
+          type="submit"
+          disabled={pending}
+          aria-busy={pending}
+          className="bg-cta mt-2 rounded-full px-5 py-4 font-display text-lg font-semibold text-cta-ink disabled:cursor-wait disabled:opacity-60"
+        >
+          {pending ? "Connexion…" : "Se connecter"}
+        </button>
       </form>
 
-      <p>
+      <p className="text-center text-ink-muted">
         Pas encore de compte ?{" "}
-        <Link href="/inscription" className="font-medium underline underline-offset-4">
+        <Link href="/inscription/" className="font-bold text-ink underline underline-offset-4">
           Créer mon compte
         </Link>
       </p>
-    </main>
+    </>
+  );
+}
+
+export default function Connexion() {
+  return (
+    <AuthShell title="Bon retour" subtitle="Ton ciel t’attend, tout doucement.">
+      <Suspense>
+        <LoginForm />
+      </Suspense>
+    </AuthShell>
   );
 }

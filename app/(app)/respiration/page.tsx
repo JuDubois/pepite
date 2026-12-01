@@ -1,18 +1,28 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import Breathing from "@/components/Breathing";
+import Loading from "@/components/Loading";
 import { isDuration, isRhythmId } from "@/lib/breathing";
 
-export default async function Respiration({
-  searchParams,
-}: {
-  searchParams: Promise<{ rythme?: string | string[]; duree?: string | string[] }>;
-}) {
-  const { rythme, duree } = await searchParams;
-  const duration = Number(duree);
+function Respiration() {
+  const params = useSearchParams();
+  const rythme = params.get("rythme");
+  const duration = Number(params.get("duree"));
 
   return (
     <Breathing
       initialRhythm={isRhythmId(rythme) ? rythme : null}
       initialDuration={isDuration(duration) ? duration : null}
     />
+  );
+}
+
+export default function RespirationPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Respiration />
+    </Suspense>
   );
 }

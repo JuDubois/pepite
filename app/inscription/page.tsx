@@ -1,91 +1,93 @@
+"use client";
+
 import Link from "next/link";
-import SubmitButton from "@/components/SubmitButton";
-import { signup } from "./actions";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import AuthShell, { inputClass } from "@/components/AuthShell";
+import { SIGNUP_ERRORS, errorMessage, signUp } from "@/lib/auth";
 
-const errorMessages: Record<string, string> = {
-  "1": "Impossible de finaliser l’inscription. Réessaie ou connecte-toi si tu as déjà un compte.",
-  email: "Saisis une adresse e-mail valide.",
-  "mot-de-passe": "Choisis un mot de passe d’au moins 8 caractères, suffisamment difficile à deviner.",
-  limite: "Trop de demandes ont été envoyées. Patiente avant de réessayer.",
-  "envoi-email": "L’envoi de l’e-mail n’est pas autorisé pour cette adresse. Contacte la personne qui gère Pépite.",
-  service: "Le service d’inscription est indisponible pour le moment. Réessaie un peu plus tard.",
-};
+export default function Inscription() {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const message = errorMessage(SIGNUP_ERRORS, error);
 
-export default async function Inscription({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    erreur?: string | string[];
-    confirmation?: string | string[];
-  }>;
-}) {
-  const { erreur, confirmation } = await searchParams;
-  const errorMessage =
-    typeof erreur === "string"
-      ? Object.hasOwn(errorMessages, erreur) ? errorMessages[erreur] : errorMessages["1"]
-      : null;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    const result = await signUp(String(form.get("email") ?? ""), String(form.get("password") ?? ""));
+    setPending(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    if (result.session) {
+      router.replace("/?inscription=1");
+      return;
+    }
+    setSent(true);
+  }
+
+  if (sent) {
+    return (
+      <AuthShell title="Vérifie tes e-mails" subtitle="Une petite étoile est en route vers ta boîte.">
+        <p role="status" className="rounded-3xl bg-mint p-4 text-teal-ink">
+          Ouvre le lien de confirmation reçu par e-mail, sur ce même appareil et dans ce même navigateur. Ton compte sera
+          alors prêt.
+        </p>
+        <Link href="/connexion/" className="text-center font-bold underline underline-offset-4">
+          Retour à la connexion
+        </Link>
+      </AuthShell>
+    );
+  }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-6 py-12">
-      <Link href="/" className="w-fit text-sm underline underline-offset-4">
-        Retour à Pépite
-      </Link>
-
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">Créer mon compte</h1>
-        <p>Un espace pour garder tes petits moments précieux.</p>
-      </div>
-
-      {errorMessage && (
-        <p role="alert" className="rounded-lg border border-red-400 p-4">
-          {errorMessage}
+    <AuthShell title="Créer mon compte" subtitle="Une pépite par jour, et le ciel s’allume.">
+      {message && (
+        <p role="alert" className="rounded-3xl bg-peach p-4 text-peach-ink">
+          {message}
         </p>
       )}
 
-      {confirmation === "1" ? (
-        <div role="status" className="space-y-3 rounded-lg border border-blue-400 p-4">
-          <p>Consulte tes e-mails pour confirmer ton adresse, y compris les indésirables.</p>
-          <p>Ouvre le lien dans le navigateur où tu viens de créer ton compte.</p>
-          <p>Si tu as déjà un compte, tu peux te connecter directement.</p>
-        </div>
-      ) : (
-        <form action={signup} className="flex flex-col gap-5">
-          <label className="flex flex-col gap-2">
-            E-mail
-            <input
-              type="email"
-              name="email"
-              autoComplete="email"
-              maxLength={254}
-              required
-              className="w-full rounded-lg border border-gray-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-            />
-          </label>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-bold">E-mail</span>
+          <input name="email" type="email" autoComplete="email" required maxLength={254} className={inputClass} />
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className="font-bold">Mot de passe</span>
+          <input
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            aria-describedby="password-hint"
+            className={inputClass}
+          />
+          <span id="password-hint" className="text-sm text-ink-muted">
+            Au moins 8 caractères.
+          </span>
+        </label>
+        <button
+          type="submit"
+          disabled={pending}
+          aria-busy={pending}
+          className="bg-cta mt-2 rounded-full px-5 py-4 font-display text-lg font-semibold text-cta-ink disabled:cursor-wait disabled:opacity-60"
+        >
+          {pending ? "Création…" : "Créer mon compte"}
+        </button>
+      </form>
 
-          <label className="flex flex-col gap-2">
-            Mot de passe
-            <input
-              type="password"
-              name="password"
-              autoComplete="new-password"
-              minLength={8}
-              required
-              aria-describedby="password-help"
-              className="w-full rounded-lg border border-gray-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-            />
-            <span id="password-help" className="text-sm">Au moins 8 caractères.</span>
-          </label>
-
-          <SubmitButton label="Créer mon compte" pendingLabel="Création en cours…" />
-        </form>
-      )}
-
-      <p>
+      <p className="text-center text-ink-muted">
         Déjà un compte ?{" "}
-        <Link href="/connexion" className="font-medium underline underline-offset-4">
+        <Link href="/connexion/" className="font-bold text-ink underline underline-offset-4">
           Se connecter
         </Link>
       </p>
-    </main>
+    </AuthShell>
   );
 }

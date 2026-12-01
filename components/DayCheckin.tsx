@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CheckinChange } from "@/app/(app)/checkin-actions";
+import type { CheckinChange } from "@/lib/checkin";
 import { HARD_DAY_MESSAGES, MOOD_QUESTION, MOODS, SLEEP_OPTIONS, moodSlotOf, type Checkin } from "@/lib/checkin";
 import type { Period } from "@/lib/period";
 import Icon from "./Icon";

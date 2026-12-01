@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { recordBreathing } from "@/app/(app)/respiration/actions";
+import { recordBreathing } from "@/lib/data";
 import {
   DURATIONS,
   RHYTHM_IDS,

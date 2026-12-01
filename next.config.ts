@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Site statique pour GitHub Pages : pas de serveur, tout se passe dans le navigateur.
+  output: "export",
+  // Chaque page devient un dossier avec index.html, servi tel quel par GitHub Pages.
+  trailingSlash: true,
+  // Pas d’optimiseur d’images sans serveur : les images sont servies telles quelles.
+  images: { unoptimized: true },
   cacheComponents: false,
   turbopack: {
     rules: {

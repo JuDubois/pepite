@@ -1,36 +1,44 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import BirthdayFields from "@/components/BirthdayFields";
 import ConfirmForm from "@/components/ConfirmForm";
 import ConstellationSvg from "@/components/ConstellationSvg";
+import Loading from "@/components/Loading";
 import PageHeader from "@/components/PageHeader";
+import { useSession } from "@/components/SessionGate";
 import SubmitButton from "@/components/SubmitButton";
-import { logout } from "@/app/connexion/actions";
-import { WORLDS, WORLD_IDS, childProgress, childSign } from "@/lib/children";
-import { loadChildren } from "@/lib/supabase/children";
-import { requireUser } from "@/lib/supabase/require-user";
-import { addChild, changeWorld, removeChild, setBirthday } from "./actions";
+import { signOut } from "@/lib/auth";
+import { WORLDS, WORLD_IDS, childProgress, childSign, isWorldId } from "@/lib/children";
+import { addChild, changeWorld, loadFamily, removeChild, setBirthday, type Result } from "@/lib/data";
+import { useQuery } from "@/lib/use-query";
 
-const ERRORS: Record<string, string> = {
-  prenom: "Indique un prénom ou un surnom de 20 caractères au plus.",
-  monde: "Choisis un monde pour ton enfant.",
-  ajout: "L’enfant n’a pas pu être ajouté. Réessaie dans un instant.",
-  modification: "La modification n’a pas pu être enregistrée. Réessaie dans un instant.",
-  anniversaire: "Cette date d’anniversaire n’existe pas. Choisis un jour et un mois, ou laisse les deux vides.",
-  suppression: "L’enfant n’a pas pu être retiré. Réessaie dans un instant.",
-};
+export default function Profil() {
+  const router = useRouter();
+  const { email } = useSession();
+  const { data, reload } = useQuery(loadFamily, "famille");
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
-export default async function Profil({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string | string[]; ajout?: string | string[] }>;
-}) {
-  const { erreur, ajout } = await searchParams;
-  const { supabase, email } = await requireUser();
-  const { children, counts, error } = await loadChildren(supabase);
-  const errorMessage = error
+  if (!data) return <Loading />;
+  const { children, counts } = data;
+  const errorMessage = data.error
     ? "Ta famille n’a pas pu être chargée. Recharge la page dans un instant."
-    : typeof erreur === "string" && Object.hasOwn(ERRORS, erreur)
-      ? ERRORS[erreur]
+    : message?.kind === "error"
+      ? message.text
       : null;
+
+  async function run(action: Promise<Result>, success?: string) {
+    const result = await action;
+    if (result.ok) {
+      setMessage(success ? { kind: "ok", text: success } : null);
+      reload();
+    } else {
+      setMessage({ kind: "error", text: result.error });
+    }
+  }
+
+  const field = (form: FormData, name: string) => String(form.get(name) ?? "");
 
   return (
     <>
@@ -41,9 +49,9 @@ export default async function Profil({
           {errorMessage}
         </p>
       )}
-      {ajout === "1" && !errorMessage && (
+      {message?.kind === "ok" && !errorMessage && (
         <p role="status" className="rounded-3xl bg-mint p-4 font-bold text-teal-ink">
-          Un nouveau petit astre rejoint ton ciel ✨
+          {message.text}
         </p>
       )}
 
@@ -87,7 +95,12 @@ export default async function Profil({
                     {progress.complete ? "complet !" : `${progress.lit}/${progress.total} étoiles`}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <form action={changeWorld}>
+                    <form
+                      action={(form) => {
+                        const world = field(form, "world");
+                        if (isWorldId(world)) return run(changeWorld(field(form, "id"), world));
+                      }}
+                    >
                       <input type="hidden" name="id" value={child.id} />
                       <input type="hidden" name="world" value={child.world} />
                       <button type="submit" className="rounded-full border border-outline-soft bg-card px-3 py-1.5 text-sm font-bold">
@@ -95,7 +108,7 @@ export default async function Profil({
                       </button>
                     </form>
                     <ConfirmForm
-                      action={removeChild}
+                      action={(form) => run(removeChild(field(form, "id")))}
                       message={`Retirer ${child.name} ? Ses pépites seront aussi supprimées, définitivement.`}
                     >
                       <input type="hidden" name="id" value={child.id} />
@@ -106,7 +119,8 @@ export default async function Profil({
                   </div>
                 </div>
               </div>
-              <form action={setBirthday} className="mt-3 flex flex-col gap-2 rounded-2xl bg-card/70 p-3">
+              <form
+                action={(form) => run(setBirthday(field(form, "id"), field(form, "birth_day"), field(form, "birth_month")))} className="mt-3 flex flex-col gap-2 rounded-2xl bg-card/70 p-3">
                 <input type="hidden" name="id" value={child.id} />
                 <p className="text-sm font-bold">Anniversaire</p>
                 <BirthdayFields day={child.birthDay} month={child.birthMonth} idPrefix={`anniv-${child.id}`} />
@@ -146,7 +160,19 @@ export default async function Profil({
           );
         })}
 
-        <form action={addChild} className="flex flex-col gap-3 rounded-[28px] border border-outline-soft bg-surface-container p-4">
+        <form
+          action={(form) =>
+            run(
+              addChild({
+                name: field(form, "name"),
+                world: field(form, "world"),
+                day: field(form, "birth_day"),
+                month: field(form, "birth_month"),
+                count: children.length,
+              }),
+              "Un nouveau petit astre rejoint ton ciel ✨",
+            )
+          } className="flex flex-col gap-3 rounded-[28px] border border-outline-soft bg-surface-container p-4">
           <h3 className="font-bold">Ajouter un enfant</h3>
           <label className="flex flex-col gap-1">
             <span className="text-sm text-ink-muted">Prénom ou surnom</span>
@@ -195,7 +221,12 @@ export default async function Profil({
           Tes pépites, ta famille et tes séances de respiration sont enregistrées sur ton compte. Toi seul·e peux les
           voir.
         </p>
-        <form action={logout}>
+        <form
+          action={async () => {
+            const ok = await signOut();
+            router.replace(ok ? "/connexion/?deconnexion=1" : "/connexion/?erreur=deconnexion");
+          }}
+        >
           <SubmitButton label="Se déconnecter" pendingLabel="Déconnexion…" />
         </form>
       </section>

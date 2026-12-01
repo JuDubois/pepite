@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { saveCheckin, type CheckinChange } from "@/app/(app)/checkin-actions";
+import { saveCheckin } from "@/lib/data";
 import { RHYTHMS, SUGGESTED_DURATION, SUGGESTED_RHYTHM } from "@/lib/breathing";
-import { peacePercent, type Checkin } from "@/lib/checkin";
+import { peacePercent, type Checkin, type CheckinChange } from "@/lib/checkin";
 import { WORLDS, childProgress, childSign, type Child } from "@/lib/children";
 import { GENTLE_QUOTES, PERIOD_TEXT, localDayKey, serenityLevel } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";

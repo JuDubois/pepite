@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { createPepite, type CreatePepiteState } from "@/app/(app)/pepites/actions";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { createPepite } from "@/lib/data";
 import { HARD_DAY_FORMATS } from "@/lib/checkin";
 import { CHILD_FORMATS, type Child } from "@/lib/children";
 import { formatsFor, localDayKey } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
 import PageHeader from "./PageHeader";
 
-const initialState: CreatePepiteState = { error: null };
 
 type NewPepiteFormProps = {
   kids: Child[];
@@ -20,7 +20,9 @@ type NewPepiteFormProps = {
 
 export default function NewPepiteForm({ kids, initialChildId, hardDays }: NewPepiteFormProps) {
   const period = usePeriod();
-  const [state, formAction, pending] = useActionState(createPepite, initialState);
+  const router = useRouter();
+  const [state, setState] = useState<{ error: string | null }>({ error: null });
+  const [pending, setPending] = useState(false);
   const [formatIndex, setFormatIndex] = useState(0);
   const [content, setContent] = useState("");
   const [childId, setChildId] = useState<string | null>(initialChildId);
@@ -34,8 +36,20 @@ export default function NewPepiteForm({ kids, initialChildId, hardDays }: NewPep
       : formatsFor(period ?? "j");
   const format = formats[formatIndex % formats.length];
 
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    const result = await createPepite({ content, format: format.name, childId: child?.id ?? null });
+    if (result.ok) {
+      router.push("/pepites/?ajoutee=1");
+      return;
+    }
+    setState({ error: result.error });
+    setPending(false);
+  }
+
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <PageHeader title={format.name} />
 
       {kids.length > 0 ? (
@@ -70,8 +84,6 @@ export default function NewPepiteForm({ kids, initialChildId, hardDays }: NewPep
         </Link>
       )}
 
-      <input type="hidden" name="format" value={format.name} />
-      <input type="hidden" name="child_id" value={child?.id ?? ""} />
 
       <label className="flex flex-col gap-2">
         <span className="font-quote text-[22px] leading-snug italic">{format.prompt}</span>

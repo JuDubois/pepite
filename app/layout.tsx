@@ -24,12 +24,15 @@ const cormorant = Cormorant_Garamond({
 export const metadata: Metadata = {
   title: "Pépite",
   description: "Un espace pour garder tes petits moments précieux.",
+  // Ouverture en plein écran depuis l’écran d’accueil de l’iPhone.
+  appleWebApp: { capable: true, title: "Pépite", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#fcf9f4",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

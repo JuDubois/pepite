@@ -12,6 +12,11 @@ export type Checkin = {
 
 export type MoodSlot = "morning" | "evening";
 
+export type CheckinChange =
+  | { field: "sleep"; value: 1 | 2 | 3 }
+  | { field: "mood_morning" | "mood_evening"; value: 1 | 2 | 3 | 4 | 5 }
+  | { field: "hard_day"; value: boolean };
+
 export function moodSlotOf(period: Period): MoodSlot {
   return period === "s" || period === "n" ? "evening" : "morning";
 }

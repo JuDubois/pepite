@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { deletePepite } from "@/app/(app)/pepites/actions";
 import type { Child } from "@/lib/children";
 import { localDayKey } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
@@ -51,15 +50,18 @@ type PepitesViewProps = {
   kids: Child[];
   justAdded: boolean;
   errorMessage: string | null;
+  // Supprime une pépite ; renvoie un message d’erreur ou null.
+  onDelete: (id: string) => Promise<string | null>;
 };
 
 type FilterOption = { id: string; label: string; color: string | null; match: (pepite: PepiteRow) => boolean };
 
-export default function PepitesView({ pepites, kids, justAdded, errorMessage }: PepitesViewProps) {
+export default function PepitesView({ pepites, kids, justAdded, errorMessage, onDelete }: PepitesViewProps) {
   const period = usePeriod();
   const [monthOffset, setMonthOffset] = useState(0);
   const [filterId, setFilterId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const now = new Date();
   const month = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
@@ -156,9 +158,9 @@ export default function PepitesView({ pepites, kids, justAdded, errorMessage }: 
         </p>
       )}
 
-      {errorMessage && (
+      {(errorMessage || deleteError) && (
         <p role="alert" className="rounded-3xl bg-peach p-4 text-peach-ink">
-          {errorMessage}
+          {deleteError ?? errorMessage}
         </p>
       )}
 
@@ -319,21 +321,17 @@ export default function PepitesView({ pepites, kids, justAdded, errorMessage }: 
                 index={index}
                 child={pepite.child_id ? kidsById.get(pepite.child_id) : null}
                 action={
-                  <form
-                    action={deletePepite}
-                    onSubmit={(event) => {
-                      if (!window.confirm("Supprimer définitivement cette pépite ?")) event.preventDefault();
+                  <button
+                    type="button"
+                    aria-label={`Supprimer la pépite « ${pepite.content.slice(0, 40)} »`}
+                    onClick={async () => {
+                      if (!window.confirm("Supprimer définitivement cette pépite ?")) return;
+                      setDeleteError(await onDelete(pepite.id));
                     }}
+                    className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-danger"
                   >
-                    <input type="hidden" name="id" value={pepite.id} />
-                    <button
-                      type="submit"
-                      aria-label={`Supprimer la pépite « ${pepite.content.slice(0, 40)} »`}
-                      className="grid size-9 place-items-center rounded-full text-ink-muted hover:text-danger"
-                    >
-                      <Icon name="trash" size={18} />
-                    </button>
-                  </form>
+                    <Icon name="trash" size={18} />
+                  </button>
                 }
               />
             ))}
