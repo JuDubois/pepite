@@ -68,7 +68,7 @@ L’interface reprend le prototype Pépite et la dernière version des maquettes
 
 Les écrans connectés sont dans `app/(app)/`, qui redirige vers `/connexion` sans session :
 
-- `/` (Mon Monde) : constellation du jour (les pépites du jour reliées), filtres Tous / Moi / enfant, jauge de sérénité, pépites du jour, petits astres des enfants, souffle suggéré ;
+- `/` (Mon Monde) : constellation du jour (les pépites du jour reliées), filtres Tous / Moi / enfant, check-in « Comment ça va ? » (nuit et humeur), mode « journée dure », jauge de sérénité avec le pourcentage de paix (moyenne des humeurs), pépites du jour, petits astres des enfants, souffle suggéré ;
 - `/pepites` : voûte du mois où chaque jour forme une constellation, filtres par personne (ou par format sans enfant), liste par jour avec suppression ; `/pepites/nouvelle` : « Pour qui ? », formats selon le moment ou formats dédiés aux enfants ;
 - `/respiration` : cohérence cardiaque (1, 3 ou 5 minutes, cinq rythmes), le rythme choisi étant retenu sur l’appareil pour chaque moment ;
 - `/profil` : « Ma famille » (ajouter un enfant et son monde, changer de monde, retirer) et le compte ;
@@ -76,6 +76,6 @@ Les écrans connectés sont dans `app/(app)/`, qui redirige vers `/connexion` sa
 
 Chaque enfant a un monde (mer, forêt, jungle) et une suite de constellations (`lib/children.ts`) : son signe du zodiaque d’abord s’il a un anniversaire (`lib/zodiac.ts`), puis les animaux de son monde. Chaque pépite qui lui est dédiée allume une étoile ; une constellation complète rejoint sa collection. Le jour de son anniversaire et les trois jours suivants, l’accueil lui offre la constellation de son signe.
 
-Les données sont dans Supabase, tables `pepites`, `breathing_sessions` et `children`. Sur un nouveau projet, exécuter dans le SQL Editor les fichiers de `supabase/migrations/` dans l’ordre. Les règles RLS limitent chaque compte à ses propres lignes ; une pépite ne peut viser qu’un enfant du même compte, et retirer un enfant supprime ses pépites.
+Les données sont dans Supabase, tables `pepites`, `breathing_sessions`, `children` et `daily_checkins` (une ligne par jour local : nuit, humeur du matin et du soir, journée dure). Sur un nouveau projet, exécuter dans le SQL Editor les fichiers de `supabase/migrations/` dans l’ordre. Les règles RLS limitent chaque compte à ses propres lignes ; une pépite ne peut viser qu’un enfant du même compte, et retirer un enfant supprime ses pépites.
 
-Prochaines étapes du prototype : anniversaire et constellations personnelles du parent, défis de la semaine, check-in nuit et humeur, mode « journée dure » et bilan.
+Prochaines étapes du prototype : anniversaire et constellations personnelles du parent, défis de la semaine, et bilan.

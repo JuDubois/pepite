@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { HARD_DAY_FORMATS } from "@/lib/checkin";
 import { CHILD_FORMATS } from "@/lib/children";
 import { FORMAT_NAMES } from "@/lib/period";
 import { requireUser } from "@/lib/supabase/require-user";
@@ -10,6 +11,7 @@ export type CreatePepiteState = { error: string | null };
 
 const MAX_LENGTH = 1000;
 const CHILD_FORMAT_NAMES = new Set(CHILD_FORMATS.map((format) => format.name));
+const MY_FORMAT_NAMES = new Set([...FORMAT_NAMES, ...HARD_DAY_FORMATS.map((format) => format.name)]);
 
 export async function createPepite(
   _previous: CreatePepiteState,
@@ -28,7 +30,7 @@ export async function createPepite(
 
   const childId = formData.get("child_id");
   const forChild = typeof childId === "string" && childId !== "";
-  const knownFormat = forChild ? CHILD_FORMAT_NAMES : FORMAT_NAMES;
+  const knownFormat = forChild ? CHILD_FORMAT_NAMES : MY_FORMAT_NAMES;
 
   if (typeof format !== "string" || !knownFormat.has(format)) {
     return { error: "Ce format de pépite est inconnu. Recharge la page et réessaie." };

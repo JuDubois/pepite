@@ -31,22 +31,22 @@ export const PERIOD_TEXT: Record<
   m: {
     caps: "Aube & douceur",
     mood: "Douceur d’aurore",
-    title: "L’Aube des Merveilles",
+    title: "Ton ciel du matin",
   },
   j: {
     caps: "Douceur du jour & étincelles",
     mood: "Havre de tendresse",
-    title: "La Journée des Merveilles",
+    title: "Ton ciel du jour",
   },
   s: {
     caps: "Crépuscule & poussière d’étoiles",
     mood: "Nuit douce tombante",
-    title: "La Voûte Apaisante",
+    title: "Ton ciel du soir",
   },
   n: {
     caps: "Nuit étoilée & paisible",
     mood: "Sommeil bienveillant",
-    title: "La Nuit Étoilée",
+    title: "Ta nuit étoilée",
   },
 };
 

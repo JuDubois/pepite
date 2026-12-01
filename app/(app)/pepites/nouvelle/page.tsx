@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import NewPepiteForm from "@/components/NewPepiteForm";
+import { loadCheckins } from "@/lib/supabase/checkins";
 import { loadChildren } from "@/lib/supabase/children";
 import { requireUser } from "@/lib/supabase/require-user";
 
@@ -11,7 +12,8 @@ export default async function NouvellePepite({
 }) {
   const { pour } = await searchParams;
   const { supabase } = await requireUser();
-  const { children } = await loadChildren(supabase);
+  const [{ children }, { checkins }] = await Promise.all([loadChildren(supabase), loadCheckins(supabase)]);
+  const hardDays = checkins.filter((checkin) => checkin.hardDay).map((checkin) => checkin.day);
   const initialChildId = children.some((child) => child.id === pour) ? (pour as string) : null;
 
   return (
@@ -20,7 +22,7 @@ export default async function NouvellePepite({
         <Icon name="left" size={18} />
         Accueil
       </Link>
-      <NewPepiteForm kids={children} initialChildId={initialChildId} />
+      <NewPepiteForm kids={children} initialChildId={initialChildId} hardDays={hardDays} />
     </>
   );
 }

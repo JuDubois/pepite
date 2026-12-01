@@ -1,4 +1,5 @@
 import HomeView from "@/components/HomeView";
+import { loadCheckins } from "@/lib/supabase/checkins";
 import { loadChildren } from "@/lib/supabase/children";
 import { requireUser } from "@/lib/supabase/require-user";
 
@@ -21,7 +22,7 @@ export default async function Home({
   // 120 jours d’activité suffisent pour calculer la série en cours.
   const activitySince = daysAgo(120);
 
-  const [recent, pepiteDays, breathDays, family] = await Promise.all([
+  const [recent, pepiteDays, breathDays, family, checkins] = await Promise.all([
     supabase
       .from("pepites")
       .select("id, content, format, created_at, child_id")
@@ -41,9 +42,10 @@ export default async function Home({
       .order("created_at", { ascending: false })
       .limit(1000),
     loadChildren(supabase),
+    loadCheckins(supabase),
   ]);
 
-  const loadFailed = Boolean(recent.error || pepiteDays.error || breathDays.error || family.error);
+  const loadFailed = Boolean(recent.error || pepiteDays.error || breathDays.error || family.error || checkins.error);
 
   return (
     <HomeView
@@ -54,6 +56,7 @@ export default async function Home({
       breathTimes={(breathDays.data ?? []).map((row) => row.created_at)}
       kids={family.children}
       kidCounts={family.counts}
+      checkins={checkins.checkins}
     />
   );
 }

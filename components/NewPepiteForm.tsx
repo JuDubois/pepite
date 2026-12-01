@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { createPepite, type CreatePepiteState } from "@/app/(app)/pepites/actions";
+import { HARD_DAY_FORMATS } from "@/lib/checkin";
 import { CHILD_FORMATS, type Child } from "@/lib/children";
-import { formatsFor } from "@/lib/period";
+import { formatsFor, localDayKey } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
 
 const initialState: CreatePepiteState = { error: null };
@@ -12,9 +13,11 @@ const initialState: CreatePepiteState = { error: null };
 type NewPepiteFormProps = {
   kids: Child[];
   initialChildId: string | null;
+  // Jours (AAAA-MM-JJ) passés en mode « journée dure ».
+  hardDays: string[];
 };
 
-export default function NewPepiteForm({ kids, initialChildId }: NewPepiteFormProps) {
+export default function NewPepiteForm({ kids, initialChildId, hardDays }: NewPepiteFormProps) {
   const period = usePeriod();
   const [state, formAction, pending] = useActionState(createPepite, initialState);
   const [formatIndex, setFormatIndex] = useState(0);
@@ -22,9 +25,12 @@ export default function NewPepiteForm({ kids, initialChildId }: NewPepiteFormPro
   const [childId, setChildId] = useState<string | null>(initialChildId);
 
   const child = kids.find((kid) => kid.id === childId) ?? null;
+  const hardToday = period !== null && hardDays.includes(localDayKey(new Date()));
   const formats = child
     ? CHILD_FORMATS.map((item) => ({ name: item.name, prompt: item.prompt.replace("{k}", child.name) }))
-    : formatsFor(period ?? "j");
+    : hardToday
+      ? HARD_DAY_FORMATS
+      : formatsFor(period ?? "j");
   const format = formats[formatIndex % formats.length];
 
   return (

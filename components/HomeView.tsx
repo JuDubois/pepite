@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { saveCheckin, type CheckinChange } from "@/app/(app)/checkin-actions";
 import { RHYTHMS, SUGGESTED_DURATION, SUGGESTED_RHYTHM } from "@/lib/breathing";
+import { peacePercent, type Checkin } from "@/lib/checkin";
 import { WORLDS, childProgress, childSign, type Child } from "@/lib/children";
 import { GENTLE_QUOTES, PERIOD_TEXT, localDayKey, serenityLevel } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
 import ConstellationSvg from "./ConstellationSvg";
+import { CheckinCard, HardDayCard } from "./DayCheckin";
 import DayConstellation from "./DayConstellation";
 import Icon from "./Icon";
 import PepiteCard, { type PepiteRow } from "./PepiteCard";
@@ -19,6 +22,7 @@ type HomeViewProps = {
   breathTimes: string[];
   kids: Child[];
   kidCounts: Record<string, number>;
+  checkins: Checkin[];
 };
 
 // Enfants dont l’anniversaire tombe aujourd’hui ou dans les 3 jours passés.
@@ -43,6 +47,7 @@ export default function HomeView({
   breathTimes,
   kids,
   kidCounts,
+  checkins,
 }: HomeViewProps) {
   // Null pendant le rendu serveur : tout ce qui dépend de l’heure locale
   // n’est affiché qu’une fois sur l’appareil.
@@ -50,6 +55,10 @@ export default function HomeView({
   const text = PERIOD_TEXT[period ?? "j"];
   // Filtre « Tous », « Moi » ou l’identifiant d’un enfant.
   const [who, setWho] = useState<string>("all");
+  // Réponses du check-in affichées tout de suite, avant la réponse du serveur.
+  const [pendingCheckin, setPendingCheckin] = useState<Partial<Checkin>>({});
+  const [checkinFailed, setCheckinFailed] = useState(false);
+  const [, startTransition] = useTransition();
   const kidsById = new Map(kids.map((kid) => [kid.id, kid]));
 
   const now = new Date();
@@ -67,8 +76,34 @@ export default function HomeView({
   const serenity = serenityLevel(activeDays);
   const night = period === "s" || period === "n";
 
-  const rhythm = period ? SUGGESTED_RHYTHM[period] : "46";
-  const duration = period ? SUGGESTED_DURATION[period] : 1;
+  const savedToday = checkins.find((checkin) => checkin.day === today);
+  const todayCheckin: Checkin = {
+    day: today ?? "",
+    sleep: null,
+    moodMorning: null,
+    moodEvening: null,
+    hardDay: false,
+    ...savedToday,
+    ...pendingCheckin,
+  };
+  const hardDay = todayCheckin.hardDay;
+  const peace = peacePercent(checkins.map((checkin) => (checkin.day === today ? todayCheckin : checkin)));
+
+  function changeCheckin(change: CheckinChange) {
+    if (!today) return;
+    const key = { sleep: "sleep", mood_morning: "moodMorning", mood_evening: "moodEvening", hard_day: "hardDay" }[
+      change.field
+    ] as keyof Checkin;
+    setPendingCheckin((current) => ({ ...current, [key]: change.value }));
+    setCheckinFailed(false);
+    startTransition(async () => {
+      const result = await saveCheckin(today, change).catch(() => ({ ok: false }));
+      if (!result.ok) setCheckinFailed(true);
+    });
+  }
+
+  const rhythm = period ? (hardDay ? "46" : SUGGESTED_RHYTHM[period]) : "46";
+  const duration = period ? (hardDay ? 1 : SUGGESTED_DURATION[period]) : 1;
   const sparkCount = todayPepites.length;
   const birthdays = period ? recentBirthdays(kids, now) : [];
 
@@ -109,10 +144,17 @@ export default function HomeView({
           </h1>
           <p className="font-quote text-xl text-ink-muted italic">
             {sparkCount === 0
-              ? "Ton ciel s’éveille tout doucement."
-              : `${sparkCount} étincelle${sparkCount > 1 ? "s" : ""} dans ton ciel aujourd’hui.`}
+              ? "Il s’éveille tout doucement."
+              : `${sparkCount} étincelle${sparkCount > 1 ? "s" : ""} y brille${sparkCount > 1 ? "nt" : ""} déjà.`}
           </p>
         </div>
+      )}
+
+      {period && hardDay && (
+        <HardDayCard
+          messageIndex={new Date().getDate()}
+          onEnd={() => changeCheckin({ field: "hard_day", value: false })}
+        />
       )}
 
       {birthdays.map((kid) => {
@@ -172,6 +214,18 @@ export default function HomeView({
         <span className="font-quote italic text-sm opacity-60">| +1 étincelle</span>
       </Link>
 
+      {period && <CheckinCard
+          checkin={todayCheckin}
+          period={period}
+          justAnsweredShortNight={pendingCheckin.sleep === 1 && pendingCheckin.hardDay === undefined}
+          onChange={changeCheckin}
+        />}
+      {checkinFailed && (
+        <p role="alert" className="rounded-3xl bg-peach p-4 text-peach-ink">
+          Ta réponse n’a pas pu être enregistrée. Réessaie dans un instant.
+        </p>
+      )}
+
       {period && (
         <section aria-labelledby="jauge" className="rounded-[28px] border border-outline-soft bg-surface-container p-4">
           <div className="flex items-center gap-3">
@@ -195,7 +249,11 @@ export default function HomeView({
               {activeDays} jour{activeDays > 1 ? "s" : ""} pris pour toi
             </span>
             <span className="font-bold text-teal-ink">
-              {serenity.daysLeft ? `✦ ${serenity.daysLeft} j avant le niveau suivant` : "✦ Voûte complète"}
+              {peace !== null
+                ? `✦ ${peace}% de paix`
+                : serenity.daysLeft
+                  ? `✦ ${serenity.daysLeft} j avant le niveau suivant`
+                  : "✦ Voûte complète"}
             </span>
           </div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-outline-soft">
@@ -319,6 +377,15 @@ export default function HomeView({
               Chaque souffle déposé ici allège votre journée de parent. Même la plus humble étincelle éclaire
               l’obscurité.
             </p>
+            {!hardDay && (
+              <button
+                type="button"
+                onClick={() => changeCheckin({ field: "hard_day", value: true })}
+                className="mt-2 text-sm font-bold text-sky-ink underline underline-offset-4"
+              >
+                Journée dure ou nuit courte ?
+              </button>
+            )}
           </div>
         </section>
       )}
