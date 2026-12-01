@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { PERIOD_INIT_SCRIPT } from "@/lib/period";
+import { SPLASH_INIT_SCRIPT } from "@/lib/splash";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${jakarta.variable} ${fraunces.variable} ${cormorant.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: PERIOD_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PERIOD_INIT_SCRIPT + SPLASH_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>

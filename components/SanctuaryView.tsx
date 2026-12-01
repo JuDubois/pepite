@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Child } from "@/lib/children";
-import { PERIOD_TEXT, localDayKey } from "@/lib/period";
+import { localDayKey } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
+import PageHeader from "./PageHeader";
 import type { PepiteRow } from "./PepiteCard";
 
 function rnd(seed: number) {
@@ -162,13 +163,7 @@ export default function SanctuaryView({ pepites, kids, loadFailed }: SanctuaryVi
 
   return (
     <>
-      <header>
-        <p className="label-caps text-gold-ink">✦ {PERIOD_TEXT[period ?? "n"].caps}</p>
-        <h1 className="font-display text-[32px] leading-tight font-semibold">Le Sanctuaire</h1>
-        <p className="mt-2 rounded-3xl border border-outline-soft bg-surface-container px-4 py-3 font-quote text-lg italic">
-          Dépose les charges du jour, et reprends un peu de lumière : chaque soir, tes pépites tombent dans le bocal.
-        </p>
-      </header>
+      <PageHeader title="Le Sanctuaire" subtitle="Dépose ce qui pèse, reprends un peu de lumière." />
 
       {loadFailed && (
         <p role="alert" className="rounded-3xl bg-peach p-4 text-peach-ink">
@@ -179,7 +174,7 @@ export default function SanctuaryView({ pepites, kids, loadFailed }: SanctuaryVi
       {kids.length > 0 && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Pépites à faire remonter">
           {[
-            { id: "all", label: "✨ Toutes", color: null as string | null },
+            { id: "all", label: "Toutes", color: null as string | null },
             { id: "me", label: "Moi", color: null },
             ...kids.map((kid) => ({ id: kid.id, label: kid.name, color: kid.color })),
           ].map((item) => (
@@ -264,7 +259,7 @@ export default function SanctuaryView({ pepites, kids, loadFailed }: SanctuaryVi
         </p>
         {todayCount > 0 && (
           <p className="text-center text-sm text-[var(--jar-muted)]">
-            Les {todayCount} pépite{todayCount > 1 ? "s" : ""} d’aujourd’hui y tomberont ce soir ✦
+            Les {todayCount} pépite{todayCount > 1 ? "s" : ""} d’aujourd’hui y tomberont ce soir.
           </p>
         )}
 

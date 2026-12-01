@@ -9,7 +9,6 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/pepites", label: "Pépites", icon: "star" },
   { href: "/respiration", label: "Respiration", icon: "wind" },
   { href: "/sanctuaire", label: "Sanctuaire", icon: "moon" },
-  { href: "/profil", label: "Profil", icon: "user" },
 ];
 
 function isActive(pathname: string, href: string) {

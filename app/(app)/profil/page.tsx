@@ -1,6 +1,7 @@
 import BirthdayFields from "@/components/BirthdayFields";
 import ConfirmForm from "@/components/ConfirmForm";
 import ConstellationSvg from "@/components/ConstellationSvg";
+import PageHeader from "@/components/PageHeader";
 import SubmitButton from "@/components/SubmitButton";
 import { logout } from "@/app/connexion/actions";
 import { WORLDS, WORLD_IDS, childProgress, childSign } from "@/lib/children";
@@ -33,7 +34,7 @@ export default async function Profil({
 
   return (
     <>
-      <h1 className="font-display text-[32px] leading-tight font-semibold">Profil</h1>
+      <PageHeader title="Profil" subtitle="Ta famille et ton compte." />
 
       {errorMessage && (
         <p role="alert" className="rounded-3xl bg-peach p-4 text-peach-ink">

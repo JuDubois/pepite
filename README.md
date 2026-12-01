@@ -66,6 +66,8 @@ npm run build
 
 L’interface reprend le prototype Pépite et la dernière version des maquettes Stitch : « Accueil – Douceur » à l’aube et en journée, « Galaxie des Pépites » (nocturne) le soir et la nuit. Titres en Fraunces, citations en Cormorant Garamond italique, texte en Plus Jakarta Sans. Le moment de la journée (`lib/period.ts`) est calculé avec l’horloge de l’appareil ; un script du layout le pose sur `<html data-period>` avant l’affichage.
 
+Logo : constellation en forme de P sur fond d’aquarelle. Le fichier source et ses déclinaisons sont dans `design/logo/` ; l’app utilise partout une version plus lisible en petit, étoiles et pointillés épais sur l’aquarelle adoucie (`design/logo/pepite-icon-aquarelle.png`) : `public/logo-pepite.png` pour l’en-tête et `app/apple-icon.png` pour l’écran d’accueil du téléphone. L’onglet du navigateur (`app/icon.png`) n’affiche qu’une étoile. L’aquarelle d’origine (`public/logo-aquarelle.png`) sert à l’écran d’ouverture, affiché une fois par session.
+
 Les écrans connectés sont dans `app/(app)/`, qui redirige vers `/connexion` sans session :
 
 - `/` (Mon Monde) : constellation du jour (les pépites du jour reliées), filtres Tous / Moi / enfant, check-in « Comment ça va ? » (nuit et humeur), mode « journée dure », jauge de sérénité avec le pourcentage de paix (moyenne des humeurs), pépites du jour, petits astres des enfants, souffle suggéré ;

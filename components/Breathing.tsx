@@ -16,6 +16,7 @@ import {
 import type { Period } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
 import Icon from "./Icon";
+import PageHeader from "./PageHeader";
 
 const PHASE_LABELS = ["Inspire", "Retiens", "Expire"] as const;
 const PHASE_COLORS = ["var(--gold)", "#C4B5FD", "#5EEAD4"] as const;
@@ -214,14 +215,10 @@ export default function Breathing({ initialRhythm, initialDuration }: BreathingP
 
   return (
     <>
-      <header>
-        <p className="label-caps text-gold-ink">Respiration</p>
-        <h1 className="font-display text-[32px] leading-tight font-semibold">Cohérence cardiaque</h1>
-        <p className="mt-1 text-ink-muted">
-          Choisis le rythme qui te convient aujourd’hui. Trop dur ? Prends plus doux : l’app retient ton choix pour ce
-          moment de la journée.
-        </p>
-      </header>
+      <PageHeader
+        title="Respirer"
+        subtitle="Choisis ton rythme du moment. Trop dur ? Prends plus doux : l’app s’en souvient."
+      />
 
       <fieldset className="rounded-[28px] bg-surface-container p-4">
         <legend className="sr-only">Durée</legend>

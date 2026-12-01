@@ -12,6 +12,7 @@ import ConstellationSvg from "./ConstellationSvg";
 import { CheckinCard, HardDayCard } from "./DayCheckin";
 import DayConstellation from "./DayConstellation";
 import Icon from "./Icon";
+import PageHeader from "./PageHeader";
 import PepiteCard, { type PepiteRow } from "./PepiteCard";
 
 type HomeViewProps = {
@@ -109,21 +110,6 @@ export default function HomeView({
 
   return (
     <>
-      <header className="flex items-center gap-3">
-        <span className="grid size-11 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#F9D3E3,#D6CCF8)] text-[#6B4FD0] shadow-[0_6px_16px_rgba(120,90,220,0.2)]">
-          <Icon name="sparkles" size={20} />
-        </span>
-        <p className="flex-1 font-display text-2xl font-semibold">
-          Pépite <span className="text-base text-gold">✦</span>
-        </p>
-        <Link
-          href="/profil"
-          aria-label="Profil"
-          className="grid size-10 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#59527F,#8F85BF)] text-white"
-        >
-          <Icon name="user" size={18} />
-        </Link>
-      </header>
 
       {welcome && (
         <p role="status" className="rounded-3xl bg-mint p-4 text-teal-ink">
@@ -138,16 +124,14 @@ export default function HomeView({
       )}
 
       {period && (
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-[32px] leading-tight font-semibold">
-            {text.title} <span className="text-gold">✨</span>
-          </h1>
-          <p className="font-quote text-xl text-ink-muted italic">
-            {sparkCount === 0
+        <PageHeader
+          title={text.title}
+          subtitle={
+            sparkCount === 0
               ? "Il s’éveille tout doucement."
-              : `${sparkCount} étincelle${sparkCount > 1 ? "s" : ""} y brille${sparkCount > 1 ? "nt" : ""} déjà.`}
-          </p>
-        </div>
+              : `${sparkCount} étincelle${sparkCount > 1 ? "s" : ""} y brille${sparkCount > 1 ? "nt" : ""} déjà.`
+          }
+        />
       )}
 
       {period && hardDay && (
@@ -183,7 +167,7 @@ export default function HomeView({
       {kids.length > 0 && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Filtrer par personne">
           {[
-            { id: "all", label: "✨ Tous", color: null },
+            { id: "all", label: "Tous", color: null },
             { id: "me", label: "Moi", color: null },
             ...kids.map((kid) => ({ id: kid.id, label: kid.name, color: kid.color })),
           ].map((item) => (
@@ -250,10 +234,10 @@ export default function HomeView({
             </span>
             <span className="font-bold text-teal-ink">
               {peace !== null
-                ? `✦ ${peace}% de paix`
+                ? `${peace}% de paix`
                 : serenity.daysLeft
-                  ? `✦ ${serenity.daysLeft} j avant le niveau suivant`
-                  : "✦ Voûte complète"}
+                  ? `${serenity.daysLeft} j avant le niveau suivant`
+                  : "Voûte complète"}
             </span>
           </div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-outline-soft">
@@ -270,7 +254,7 @@ export default function HomeView({
           </h2>
           {period && (
             <span className="flex-none rounded-full border border-[#F5E1A4] bg-[#FFF6DA] px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#8A5A00]">
-              {sparkCount} trouvée{sparkCount > 1 ? "s" : ""} ✨
+              {sparkCount} trouvée{sparkCount > 1 ? "s" : ""}
             </span>
           )}
           <Link href="/pepites" className="flex-none font-quote text-[15px] whitespace-nowrap text-accent italic">
@@ -350,7 +334,7 @@ export default function HomeView({
           </span>
           <div className="min-w-0 flex-1">
             <h2 id="souffle" className="font-quote text-[21px] leading-tight font-bold">
-              Le Souffle <span className="whitespace-nowrap">Céleste <span className="text-gold">✦</span></span>
+              Le Souffle Céleste
             </h2>
             <p className="font-quote italic text-[15px] text-ink-muted">
               {duration} min de respiration apaisante, {RHYTHMS[rhythm].label}

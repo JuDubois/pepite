@@ -23,11 +23,11 @@ export const SLEEP_OPTIONS = [
 ];
 
 export const MOODS = [
-  { value: 1, face: "😣", label: "Très bas" },
-  { value: 2, face: "😕", label: "Bas" },
-  { value: 3, face: "😐", label: "Moyen" },
-  { value: 4, face: "🙂", label: "Bien" },
-  { value: 5, face: "😄", label: "Super" },
+  { value: 1, label: "Épuisé·e" },
+  { value: 2, label: "Bof" },
+  { value: 3, label: "Ça va" },
+  { value: 4, label: "Bien" },
+  { value: 5, label: "Super" },
 ];
 
 export const MOOD_QUESTION: Record<Period, string> = {

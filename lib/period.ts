@@ -26,26 +26,18 @@ export const PERIODS: { id: Period; label: string; hours: string }[] = [
 // Textes des maquettes « Accueil – Douceur » et « Galaxie des Pépites ».
 export const PERIOD_TEXT: Record<
   Period,
-  { caps: string; mood: string; title: string }
+  { title: string }
 > = {
   m: {
-    caps: "Aube & douceur",
-    mood: "Douceur d’aurore",
     title: "Ton ciel du matin",
   },
   j: {
-    caps: "Douceur du jour & étincelles",
-    mood: "Havre de tendresse",
     title: "Ton ciel du jour",
   },
   s: {
-    caps: "Crépuscule & poussière d’étoiles",
-    mood: "Nuit douce tombante",
     title: "Ton ciel du soir",
   },
   n: {
-    caps: "Nuit étoilée & paisible",
-    mood: "Sommeil bienveillant",
     title: "Ta nuit étoilée",
   },
 };

@@ -7,6 +7,7 @@ import { HARD_DAY_FORMATS } from "@/lib/checkin";
 import { CHILD_FORMATS, type Child } from "@/lib/children";
 import { formatsFor, localDayKey } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
+import PageHeader from "./PageHeader";
 
 const initialState: CreatePepiteState = { error: null };
 
@@ -35,10 +36,7 @@ export default function NewPepiteForm({ kids, initialChildId, hardDays }: NewPep
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <div>
-        <p className="label-caps text-gold-ink">{child ? `Une pépite pour ${child.name}` : "Nouvelle pépite"}</p>
-        <h1 className="font-display text-[32px] leading-tight font-semibold">{format.name}</h1>
-      </div>
+      <PageHeader title={format.name} />
 
       {kids.length > 0 ? (
         <fieldset>

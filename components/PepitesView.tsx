@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { deletePepite } from "@/app/(app)/pepites/actions";
 import type { Child } from "@/lib/children";
-import { PERIOD_TEXT, localDayKey } from "@/lib/period";
+import { localDayKey } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
 import Icon from "./Icon";
+import PageHeader from "./PageHeader";
 import PepiteCard, { type PepiteRow } from "./PepiteCard";
 
 function rnd(seed: number) {
@@ -59,7 +60,6 @@ export default function PepitesView({ pepites, kids, justAdded, errorMessage }: 
   const [monthOffset, setMonthOffset] = useState(0);
   const [filterId, setFilterId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const text = PERIOD_TEXT[period ?? "j"];
 
   const now = new Date();
   const month = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
@@ -76,7 +76,7 @@ export default function PepitesView({ pepites, kids, justAdded, errorMessage }: 
   const kidsById = new Map(kids.map((kid) => [kid.id, kid]));
   // Avec des enfants, on filtre par personne (comme la maquette) ; sinon par format.
   const filters: FilterOption[] = [
-    { id: "all", label: kids.length ? "✨ Tous" : "✨ Toutes", color: null, match: () => true },
+    { id: "all", label: kids.length ? "Tous" : "Toutes", color: null, match: () => true },
     ...(kids.length
       ? [
           { id: "me", label: "Moi", color: null, match: (pepite: PepiteRow) => !pepite.child_id },
@@ -117,57 +117,38 @@ export default function PepitesView({ pepites, kids, justAdded, errorMessage }: 
 
   return (
     <>
-      <header className="flex items-center gap-3">
-        <span className="grid size-12 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#F9D3E3,#D6CCF8)] text-[#6B4FD0]">
-          <Icon name="sparkles" size={22} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="label-caps text-gold-ink">✦ {text.caps}</p>
-          <p className="font-display text-xl leading-tight font-semibold">Galaxie des Pépites</p>
-        </div>
-      </header>
-
-      <div className="flex items-center justify-between gap-2">
-        <p className="flex min-w-0 items-center gap-1.5 truncate rounded-full border border-[#F5E1A4] bg-[#FFF6DA] px-3 py-2 text-xs font-bold text-gold-ink">
-          <Icon name="moon" size={14} />
-          {text.mood}
-        </p>
-        <div className="flex flex-none items-center gap-1 rounded-full border border-outline-soft bg-card px-1 py-1">
-          <button
-            type="button"
-            aria-label="Mois précédent"
-            onClick={() => changeMonth(-1)}
-            className="grid size-8 place-items-center rounded-full text-ink-muted"
-          >
-            <Icon name="left" size={16} />
-          </button>
-          <b className="min-w-24 text-center text-sm" aria-live="polite">
-            {MONTHS[month.getMonth()]}
-          </b>
-          <button
-            type="button"
-            aria-label="Mois suivant"
-            disabled={monthOffset === 0}
-            onClick={() => changeMonth(1)}
-            className="grid size-8 place-items-center rounded-full text-ink-muted disabled:opacity-30"
-          >
-            <Icon name="right" size={16} />
-          </button>
-        </div>
-      </div>
-
-      <div>
-        <h1 className="font-display text-[32px] leading-tight font-semibold">
-          La Voûte Apaisante <span className="text-gold">✦</span>
-        </h1>
-        <p className="mt-1 text-ink-muted">
-          <b className="text-teal-ink">
-            {inMonth.length} étincelle{inMonth.length > 1 ? "s" : ""} déposée{inMonth.length > 1 ? "s" : ""}
-          </b>{" "}
-          en {MONTHS[month.getMonth()].toLowerCase()}, {groups.length} constellation{groups.length > 1 ? "s" : ""} douce
-          {groups.length > 1 ? "s" : ""}.
-        </p>
-      </div>
+      <PageHeader
+        title="Tes pépites"
+        aside={
+          <div className="flex flex-none items-center rounded-full border border-outline-soft bg-card p-1">
+            <button
+              type="button"
+              aria-label="Mois précédent"
+              onClick={() => changeMonth(-1)}
+              className="grid size-8 place-items-center rounded-full text-ink-muted"
+            >
+              <Icon name="left" size={16} />
+            </button>
+            <b className="min-w-20 text-center text-sm" aria-live="polite">
+              {MONTHS[month.getMonth()]}
+            </b>
+            <button
+              type="button"
+              aria-label="Mois suivant"
+              disabled={monthOffset === 0}
+              onClick={() => changeMonth(1)}
+              className="grid size-8 place-items-center rounded-full text-ink-muted disabled:opacity-30"
+            >
+              <Icon name="right" size={16} />
+            </button>
+          </div>
+        }
+        subtitle={
+          inMonth.length === 0
+            ? `Aucune étincelle en ${MONTHS[month.getMonth()].toLowerCase()}, pour l’instant.`
+            : `${inMonth.length} étincelle${inMonth.length > 1 ? "s" : ""} en ${MONTHS[month.getMonth()].toLowerCase()}.`
+        }
+      />
 
       {justAdded && (
         <p role="status" className="rounded-3xl bg-mint p-4 font-bold text-teal-ink">

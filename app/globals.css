@@ -197,6 +197,18 @@ body {
   to { opacity: 0; transform: translateY(-140px) scale(0.4); }
 }
 
+/* Écran d’ouverture : masqué avant l’affichage s’il a déjà été vu. */
+:root[data-splash="seen"] .splash {
+  display: none;
+}
+
+@keyframes splash-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+.splash-logo { animation: splash-in 0.9s ease-out both; }
+
 .animate-jar-shake { animation: jar-shake 0.9s ease-in-out; transform-origin: 50% 90%; }
 .animate-float-away { animation: float-away 1.6s ease-out forwards; }
 .animate-twinkle { animation: twinkle 3s ease-in-out infinite; }
@@ -208,7 +220,8 @@ body {
   .animate-glow,
   .animate-rise-in,
   .animate-jar-shake,
-  .animate-float-away {
+  .animate-float-away,
+  .splash-logo {
     animation: none !important;
   }
 }

@@ -3,6 +3,7 @@ import type { CheckinChange } from "@/app/(app)/checkin-actions";
 import { HARD_DAY_MESSAGES, MOOD_QUESTION, MOODS, SLEEP_OPTIONS, moodSlotOf, type Checkin } from "@/lib/checkin";
 import type { Period } from "@/lib/period";
 import Icon from "./Icon";
+import MoodFace from "./MoodFace";
 
 type CheckinCardProps = {
   checkin: Checkin;
@@ -62,9 +63,12 @@ export function CheckinCard({ checkin, period, justAnsweredShortNight, onChange 
                     value: option.value as 1 | 2 | 3 | 4 | 5,
                   })
                 }
-                className="rounded-2xl border-2 border-outline-soft bg-surface-container py-2 text-2xl"
+                className="flex flex-col items-center gap-1 rounded-2xl border-2 border-outline-soft bg-surface-container px-1 py-2 text-ink transition-colors hover:border-[#CFE3F5] hover:bg-sky"
               >
-                <span aria-hidden="true">{option.face}</span>
+                <MoodFace value={option.value} size={34} />
+                <span aria-hidden="true" className="text-[11px] leading-none font-bold text-ink-muted">
+                  {option.label}
+                </span>
               </button>
             ))}
           </div>

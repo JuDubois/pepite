@@ -77,7 +77,7 @@ export default function PepiteCard({ pepite, index, child, action }: PepiteCardP
             </span>
           ) : (
             <span className={`flex-none rounded-full border px-2 py-0.5 text-[11px] font-bold ${tone.badgeClass}`}>
-              ✦ {tone.badge}
+              {tone.badge}
             </span>
           )}
         </div>
