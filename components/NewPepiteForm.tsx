@@ -1,34 +1,76 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { createPepite, type CreatePepiteState } from "@/app/(app)/pepites/actions";
+import { CHILD_FORMATS, type Child } from "@/lib/children";
 import { formatsFor } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
 
 const initialState: CreatePepiteState = { error: null };
 
-export default function NewPepiteForm() {
+type NewPepiteFormProps = {
+  kids: Child[];
+  initialChildId: string | null;
+};
+
+export default function NewPepiteForm({ kids, initialChildId }: NewPepiteFormProps) {
   const period = usePeriod();
   const [state, formAction, pending] = useActionState(createPepite, initialState);
   const [formatIndex, setFormatIndex] = useState(0);
   const [content, setContent] = useState("");
+  const [childId, setChildId] = useState<string | null>(initialChildId);
 
-  const formats = formatsFor(period ?? "j");
+  const child = kids.find((kid) => kid.id === childId) ?? null;
+  const formats = child
+    ? CHILD_FORMATS.map((item) => ({ name: item.name, prompt: item.prompt.replace("{k}", child.name) }))
+    : formatsFor(period ?? "j");
   const format = formats[formatIndex % formats.length];
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <div>
-        <p className="label-caps text-gold-ink">
-          Nouvelle pépite
-        </p>
+        <p className="label-caps text-gold-ink">{child ? `Une pépite pour ${child.name}` : "Nouvelle pépite"}</p>
         <h1 className="font-display text-[32px] leading-tight font-semibold">{format.name}</h1>
       </div>
 
+      {kids.length > 0 ? (
+        <fieldset>
+          <legend className="text-sm text-ink-muted">Pour qui ?</legend>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {[null, ...kids].map((kid) => {
+              const selected = (kid?.id ?? null) === childId;
+              return (
+                <button
+                  key={kid?.id ?? "moi"}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setChildId(kid?.id ?? null);
+                    setFormatIndex(0);
+                  }}
+                  className={`flex items-center gap-2 rounded-full border-2 px-4 py-2 font-bold ${
+                    selected ? "border-[#CFE3F5] bg-sky text-sky-ink" : "border-outline-soft bg-card"
+                  }`}
+                >
+                  {kid && <span aria-hidden="true" className="size-3 rounded-full" style={{ background: kid.color }} />}
+                  {kid?.name ?? "Moi"}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ) : (
+        <Link href="/profil" className="w-fit text-sm font-bold text-teal-ink">
+          + Ajouter mes enfants pour noter leurs pépites
+        </Link>
+      )}
+
       <input type="hidden" name="format" value={format.name} />
+      <input type="hidden" name="child_id" value={child?.id ?? ""} />
 
       <label className="flex flex-col gap-2">
-        <span className="font-quote italic text-[22px] leading-snug">{format.prompt}</span>
+        <span className="font-quote text-[22px] leading-snug italic">{format.prompt}</span>
         <textarea
           name="content"
           rows={5}

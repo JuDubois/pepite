@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { deletePepite } from "@/app/(app)/pepites/actions";
+import type { Child } from "@/lib/children";
 import { PERIOD_TEXT, localDayKey } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
 import Icon from "./Icon";
@@ -46,14 +47,17 @@ function dayLabel(key: string, today: string, yesterday: string, long = false) {
 
 type PepitesViewProps = {
   pepites: PepiteRow[];
+  kids: Child[];
   justAdded: boolean;
   errorMessage: string | null;
 };
 
-export default function PepitesView({ pepites, justAdded, errorMessage }: PepitesViewProps) {
+type FilterOption = { id: string; label: string; color: string | null; match: (pepite: PepiteRow) => boolean };
+
+export default function PepitesView({ pepites, kids, justAdded, errorMessage }: PepitesViewProps) {
   const period = usePeriod();
   const [monthOffset, setMonthOffset] = useState(0);
-  const [format, setFormat] = useState<string | null>(null);
+  const [filterId, setFilterId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const text = PERIOD_TEXT[period ?? "j"];
 
@@ -69,8 +73,30 @@ export default function PepitesView({ pepites, justAdded, errorMessage }: Pepite
   const inMonth = period
     ? pepites.filter((pepite) => localDayKey(new Date(pepite.created_at)).startsWith(monthKey))
     : [];
-  const formats = [...new Set(inMonth.map((pepite) => pepite.format))];
-  const visible = format ? inMonth.filter((pepite) => pepite.format === format) : inMonth;
+  const kidsById = new Map(kids.map((kid) => [kid.id, kid]));
+  // Avec des enfants, on filtre par personne (comme la maquette) ; sinon par format.
+  const filters: FilterOption[] = [
+    { id: "all", label: kids.length ? "✨ Tous" : "✨ Toutes", color: null, match: () => true },
+    ...(kids.length
+      ? [
+          { id: "me", label: "Moi", color: null, match: (pepite: PepiteRow) => !pepite.child_id },
+          ...kids.map((kid) => ({
+            id: kid.id,
+            label: kid.name,
+            color: kid.color,
+            match: (pepite: PepiteRow) => pepite.child_id === kid.id,
+          })),
+        ]
+      : [...new Set(inMonth.map((pepite) => pepite.format))].map((name) => ({
+          id: `format:${name}`,
+          label: name,
+          color: null,
+          match: (pepite: PepiteRow) => pepite.format === name,
+        }))),
+  ];
+  const activeFilter = filters.find((item) => item.id === filterId) ?? filters[0];
+  const visible = inMonth.filter(activeFilter.match);
+  const starColor = kidsById.get(activeFilter.id)?.color ?? "#FFD76A";
 
   const groups: DayGroup[] = [];
   for (const pepite of visible) {
@@ -85,7 +111,7 @@ export default function PepitesView({ pepites, justAdded, errorMessage }: Pepite
 
   function changeMonth(step: number) {
     setMonthOffset((offset) => Math.min(0, offset + step));
-    setFormat(null);
+    setFilterId("all");
     setSelectedDay(null);
   }
 
@@ -155,24 +181,29 @@ export default function PepitesView({ pepites, justAdded, errorMessage }: Pepite
         </p>
       )}
 
-      {formats.length > 1 && (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Filtrer par format">
-          {[null, ...formats].map((item) => (
+      {filters.length > 2 && (
+        <div
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+          role="group"
+          aria-label={kids.length ? "Filtrer par personne" : "Filtrer par format"}
+        >
+          {filters.map((item) => (
             <button
-              key={item ?? "tous"}
+              key={item.id}
               type="button"
-              aria-pressed={format === item}
+              aria-pressed={activeFilter.id === item.id}
               onClick={() => {
-                setFormat(item);
+                setFilterId(item.id);
                 setSelectedDay(null);
               }}
-              className={`flex-none rounded-full border px-3.5 py-2 text-sm font-bold ${
-                format === item
+              className={`flex flex-none items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-bold ${
+                activeFilter.id === item.id
                   ? "border-[#CFE3F5] bg-sky text-sky-ink"
                   : "border-outline-soft bg-card text-ink-muted"
               }`}
             >
-              {item ?? "✨ Toutes"}
+              {item.color && <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: item.color }} />}
+              {item.label}
             </button>
           ))}
         </div>
@@ -245,8 +276,8 @@ export default function PepitesView({ pepites, justAdded, errorMessage }: Pepite
                 ))}
                 {points.map((point, i) => (
                   <g key={i} className="animate-glow" style={{ animationDelay: `${i * 0.35}s` }}>
-                    <circle cx={point.x} cy={point.y} r="9" fill="#FFD76A" opacity=".18" />
-                    <circle cx={point.x} cy={point.y} r={i === 0 ? 4.2 : 3} fill={i === 0 ? "#FFD76A" : "#EDE9FF"} />
+                    <circle cx={point.x} cy={point.y} r="9" fill={starColor} opacity=".18" />
+                    <circle cx={point.x} cy={point.y} r={i === 0 ? 4.2 : 3} fill={i === 0 ? starColor : "#EDE9FF"} />
                   </g>
                 ))}
               </svg>
@@ -305,6 +336,7 @@ export default function PepitesView({ pepites, justAdded, errorMessage }: Pepite
                 key={pepite.id}
                 pepite={pepite}
                 index={index}
+                child={pepite.child_id ? kidsById.get(pepite.child_id) : null}
                 action={
                   <form
                     action={deletePepite}

@@ -1,4 +1,5 @@
 import PepitesView from "@/components/PepitesView";
+import { loadChildren } from "@/lib/supabase/children";
 import { requireUser } from "@/lib/supabase/require-user";
 
 export default async function Pepites({
@@ -9,15 +10,19 @@ export default async function Pepites({
   const { ajoutee, erreur } = await searchParams;
   const { supabase } = await requireUser();
 
-  const { data, error } = await supabase
-    .from("pepites")
-    .select("id, content, format, created_at")
-    .order("created_at", { ascending: false })
-    .limit(200);
+  const [{ data, error }, family] = await Promise.all([
+    supabase
+      .from("pepites")
+      .select("id, content, format, created_at, child_id")
+      .order("created_at", { ascending: false })
+      .limit(200),
+    loadChildren(supabase),
+  ]);
 
   return (
     <PepitesView
       pepites={data ?? []}
+      kids={family.children}
       justAdded={ajoutee === "1"}
       errorMessage={
         error

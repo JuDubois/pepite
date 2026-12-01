@@ -1,4 +1,5 @@
 import HomeView from "@/components/HomeView";
+import { loadChildren } from "@/lib/supabase/children";
 import { requireUser } from "@/lib/supabase/require-user";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -20,10 +21,10 @@ export default async function Home({
   // 120 jours d’activité suffisent pour calculer la série en cours.
   const activitySince = daysAgo(120);
 
-  const [recent, pepiteDays, breathDays] = await Promise.all([
+  const [recent, pepiteDays, breathDays, family] = await Promise.all([
     supabase
       .from("pepites")
-      .select("id, content, format, created_at")
+      .select("id, content, format, created_at, child_id")
       .gte("created_at", recentSince)
       .order("created_at", { ascending: false })
       .limit(50),
@@ -39,9 +40,10 @@ export default async function Home({
       .gte("created_at", activitySince)
       .order("created_at", { ascending: false })
       .limit(1000),
+    loadChildren(supabase),
   ]);
 
-  const loadFailed = Boolean(recent.error || pepiteDays.error || breathDays.error);
+  const loadFailed = Boolean(recent.error || pepiteDays.error || breathDays.error || family.error);
 
   return (
     <HomeView
@@ -50,6 +52,8 @@ export default async function Home({
       recentPepites={recent.data ?? []}
       pepiteTimes={(pepiteDays.data ?? []).map((row) => row.created_at)}
       breathTimes={(breathDays.data ?? []).map((row) => row.created_at)}
+      kids={family.children}
+      kidCounts={family.counts}
     />
   );
 }

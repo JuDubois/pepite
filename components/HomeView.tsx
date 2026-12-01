@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { RHYTHMS, SUGGESTED_DURATION, SUGGESTED_RHYTHM } from "@/lib/breathing";
+import { WORLDS, childProgress, type Child } from "@/lib/children";
 import { GENTLE_QUOTES, PERIOD_TEXT, localDayKey, serenityLevel } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
+import ConstellationSvg from "./ConstellationSvg";
 import DayConstellation from "./DayConstellation";
 import Icon from "./Icon";
 import PepiteCard, { type PepiteRow } from "./PepiteCard";
@@ -14,6 +17,8 @@ type HomeViewProps = {
   recentPepites: PepiteRow[];
   pepiteTimes: string[];
   breathTimes: string[];
+  kids: Child[];
+  kidCounts: Record<string, number>;
 };
 
 // Série de jours où l’on a respiré ET noté une pépite. Comme dans le
@@ -39,16 +44,31 @@ function streakOf(pepiteDays: Set<string>, breathDays: Set<string>, now: Date) {
   return streak;
 }
 
-export default function HomeView({ welcome, loadFailed, recentPepites, pepiteTimes, breathTimes }: HomeViewProps) {
+export default function HomeView({
+  welcome,
+  loadFailed,
+  recentPepites,
+  pepiteTimes,
+  breathTimes,
+  kids,
+  kidCounts,
+}: HomeViewProps) {
   // Null pendant le rendu serveur : tout ce qui dépend de l’heure locale
   // n’est affiché qu’une fois sur l’appareil.
   const period = usePeriod();
   const text = PERIOD_TEXT[period ?? "j"];
+  // Filtre « Tous », « Moi » ou l’identifiant d’un enfant.
+  const [who, setWho] = useState<string>("all");
+  const kidsById = new Map(kids.map((kid) => [kid.id, kid]));
 
   const now = new Date();
   const today = period ? localDayKey(now) : null;
   const todayPepites = today
-    ? recentPepites.filter((pepite) => localDayKey(new Date(pepite.created_at)) === today)
+    ? recentPepites.filter(
+        (pepite) =>
+          localDayKey(new Date(pepite.created_at)) === today &&
+          (who === "all" || (who === "me" ? !pepite.child_id : pepite.child_id === who)),
+      )
     : [];
   const pepiteDays = new Set(pepiteTimes.map((iso) => localDayKey(new Date(iso))));
   const breathDays = new Set(breathTimes.map((iso) => localDayKey(new Date(iso))));
@@ -120,6 +140,29 @@ export default function HomeView({ welcome, loadFailed, recentPepites, pepiteTim
         </div>
       )}
 
+      {kids.length > 0 && (
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Filtrer par personne">
+          {[
+            { id: "all", label: "✨ Tous", color: null },
+            { id: "me", label: "Moi", color: null },
+            ...kids.map((kid) => ({ id: kid.id, label: kid.name, color: kid.color })),
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={who === item.id}
+              onClick={() => setWho(item.id)}
+              className={`flex flex-none items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-bold ${
+                who === item.id ? "border-[#CFE3F5] bg-sky text-sky-ink" : "border-outline-soft bg-card text-ink-muted"
+              }`}
+            >
+              {item.color && <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: item.color }} />}
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {period ? <DayConstellation pepites={[...todayPepites].reverse()} /> : <div className="h-64 rounded-[30px] bg-vault" />}
 
       <Link
@@ -181,7 +224,12 @@ export default function HomeView({ welcome, loadFailed, recentPepites, pepiteTim
         {period && sparkCount > 0 && (
           <ul className="flex flex-col gap-3">
             {todayPepites.slice(0, 3).map((pepite, index) => (
-              <PepiteCard key={pepite.id} pepite={pepite} index={index} />
+              <PepiteCard
+                key={pepite.id}
+                pepite={pepite}
+                index={index}
+                child={pepite.child_id ? kidsById.get(pepite.child_id) : null}
+              />
             ))}
           </ul>
         )}
@@ -191,6 +239,50 @@ export default function HomeView({ welcome, loadFailed, recentPepites, pepiteTim
           </p>
         )}
       </section>
+
+      {kids.length > 0 && (
+        <section aria-labelledby="petits-astres" className="flex flex-col gap-3">
+          <h2 id="petits-astres" className="text-xl font-bold">
+            Tes petits astres
+          </h2>
+          <ul className="grid grid-cols-2 gap-3">
+            {kids.map((kid) => {
+              const progress = childProgress(kid.world, kidCounts[kid.id] ?? 0);
+              return (
+                <li
+                  key={kid.id}
+                  className="flex flex-col gap-2 rounded-[26px] border border-outline-soft p-3"
+                  style={{ background: `linear-gradient(160deg, ${WORLDS[kid.world].tint}, var(--card))` }}
+                >
+                  <div className="aspect-square">
+                    <ConstellationSvg
+                      shape={progress.shape}
+                      lit={progress.lit}
+                      color={kid.color}
+                      label={`${progress.shape.name} de ${kid.name}, ${progress.lit} étoile${progress.lit > 1 ? "s" : ""} sur ${progress.total}`}
+                    />
+                  </div>
+                  <div>
+                    <p className="font-quote text-xl leading-tight font-bold">
+                      {kid.name} <span aria-hidden="true">{WORLDS[kid.world].emoji}</span>
+                    </p>
+                    <p className="text-xs text-ink-muted">
+                      {progress.shape.name} · {progress.complete ? "complet !" : `${progress.lit}/${progress.total} étoiles`}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/pepites/nouvelle?pour=${kid.id}`}
+                    className="rounded-full border border-outline-soft bg-card px-3 py-2 text-center text-sm font-bold"
+                  >
+                    + Une pépite
+                    <span className="sr-only"> pour {kid.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {period && (
         <section

@@ -2,12 +2,14 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { CHILD_FORMATS } from "@/lib/children";
 import { FORMAT_NAMES } from "@/lib/period";
 import { requireUser } from "@/lib/supabase/require-user";
 
 export type CreatePepiteState = { error: string | null };
 
 const MAX_LENGTH = 1000;
+const CHILD_FORMAT_NAMES = new Set(CHILD_FORMATS.map((format) => format.name));
 
 export async function createPepite(
   _previous: CreatePepiteState,
@@ -24,12 +26,19 @@ export async function createPepite(
     return { error: `Ta pépite peut contenir jusqu’à ${MAX_LENGTH} caractères.` };
   }
 
-  if (typeof format !== "string" || !FORMAT_NAMES.has(format)) {
+  const childId = formData.get("child_id");
+  const forChild = typeof childId === "string" && childId !== "";
+  const knownFormat = forChild ? CHILD_FORMAT_NAMES : FORMAT_NAMES;
+
+  if (typeof format !== "string" || !knownFormat.has(format)) {
     return { error: "Ce format de pépite est inconnu. Recharge la page et réessaie." };
   }
 
   const { supabase } = await requireUser();
-  const { error } = await supabase.from("pepites").insert({ content: content.trim(), format });
+  // La clé étrangère (child_id, user_id) refuse un enfant d’un autre compte.
+  const { error } = await supabase
+    .from("pepites")
+    .insert({ content: content.trim(), format, child_id: forChild ? childId : null });
 
   if (error) {
     return { error: "Ta pépite n’a pas pu être enregistrée. Réessaie dans un instant." };
