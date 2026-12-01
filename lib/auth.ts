@@ -1,5 +1,6 @@
 "use client";
 
+import { BASE_PATH } from "./base-path";
 import { getSupabase } from "./supabase/client";
 
 // Codes d’erreur affichés dans l’adresse : jamais le message brut de Supabase.
@@ -50,7 +51,7 @@ export async function signUp(email: string, password: string): Promise<{ error: 
       email: address,
       password,
       // Le lien de confirmation ramène sur ce site, quel que soit son domaine.
-      options: { emailRedirectTo: new URL("/auth/callback/", window.location.origin).toString() },
+      options: { emailRedirectTo: new URL(`${BASE_PATH}/auth/callback/`, window.location.origin).toString() },
     });
     if (error) {
       if (error.status === 429) return { error: "limite", session: false };

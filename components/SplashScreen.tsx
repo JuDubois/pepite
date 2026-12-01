@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { asset } from "@/lib/base-path";
 import { SPLASH_KEY } from "@/lib/splash";
 
 // Écran d’ouverture plein écran avec le logo aquarelle, une fois par session.
@@ -39,7 +40,7 @@ export default function SplashScreen() {
       }`}
     >
       <Image
-        src="/logo-aquarelle.png"
+        src={asset("/logo-aquarelle.png")}
         alt=""
         width={260}
         height={260}

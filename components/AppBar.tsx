@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { asset } from "@/lib/base-path";
 import Icon from "./Icon";
 
 // Barre commune à tous les écrans : logo et nom (vers l’accueil), avatar (vers le profil).
@@ -13,7 +14,7 @@ export default function AppBar() {
     <header className="flex items-center gap-3">
       <Link href="/" aria-label="Pépite, accueil" className="flex flex-1 items-center gap-3">
         <Image
-          src="/logo-pepite.png"
+          src={asset("/logo-pepite.png")}
           alt=""
           width={48}
           height={48}

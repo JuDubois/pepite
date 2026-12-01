@@ -16,17 +16,19 @@ Compléter les deux valeurs Supabase dans `.env.local`. En développement, Pépi
 
 Pépite est exporté en site statique (`output: "export"` dans `next.config.ts`) pour être hébergé sur GitHub Pages. Il n’y a donc ni serveur ni actions serveur : le navigateur parle directement à Supabase avec la clé publique (`lib/supabase/client.ts`, `lib/data.ts`, `lib/auth.ts`). La sécurité repose sur les règles RLS de chaque table : un compte ne peut lire ou modifier que ses propres lignes, quelle que soit la requête envoyée. `SessionGate` renvoie simplement vers la connexion quand aucune session n’est ouverte.
 
-`npm run build` produit le site dans `out/`. Pour le tester comme en ligne : `python3 -m http.server 3000 --directory out`.
+`npm run build` produit le site dans `out/`. Pour le tester comme en ligne, construire avec `NEXT_PUBLIC_BASE_PATH=/pepite`, copier `out/` dans un dossier `pepite/`, puis servir le dossier parent avec `python3 -m http.server 3000` et ouvrir `http://localhost:3000/pepite/`.
 
 ## Mise en ligne sur GitHub Pages
 
 Le workflow `.github/workflows/deploy-pages.yml` construit et publie le site à chaque push sur `main`, avec les secrets `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (les mêmes que pour le keep-alive).
 
+Le site est publié sur https://judubois.github.io/pepite/. Le workflow construit avec `NEXT_PUBLIC_BASE_PATH=/pepite` : liens, images, manifeste et lien de confirmation incluent ce préfixe (`lib/base-path.ts`). En local, la variable est absente et le site reste à la racine.
+
 Une seule fois :
 
-1. GitHub, **Settings → Pages** : source « GitHub Actions », puis le sous-domaine dans **Custom domain** et **Enforce HTTPS** une fois le certificat prêt.
-2. Chez le registrar du domaine : un enregistrement `CNAME` du sous-domaine vers `judubois.github.io`.
-3. Supabase, **Authentication → URL Configuration** : Site URL = l’adresse du sous-domaine ; Redirect URLs = `https://<sous-domaine>/**` et `http://localhost:3000/**`.
+1. GitHub Pages demande un dépôt public sur un compte gratuit.
+2. GitHub, **Settings → Pages** : source « GitHub Actions ».
+3. Supabase, **Authentication → URL Configuration** : Site URL = `https://judubois.github.io/pepite/` ; Redirect URLs = `https://judubois.github.io/pepite/**` et `http://localhost:3000/**`.
 
 Garder la confirmation des adresses e-mail activée. Aucune clé secrète n’est nécessaire au code de l’app.
 
