@@ -23,35 +23,65 @@ export const PERIODS: { id: Period; label: string; hours: string }[] = [
   { id: "n", label: "Nuit", hours: "21h–7h" },
 ];
 
-export const PERIOD_GREETING: Record<Period, string> = {
-  m: "Un mantra à tester aujourd’hui : « Je fais une chose à la fois. »",
-  j: "Une minute pour souffler, au rythme apaisant ?",
-  s: "Résume ta journée, dis un merci, note une petite victoire.",
-  n: "Pas de pression, on ralentit. Garde l’écran bas et les yeux mi-clos.",
+// Textes des maquettes « Accueil – Douceur » et « Galaxie des Pépites ».
+export const PERIOD_TEXT: Record<
+  Period,
+  { caps: string; pill: string; mood: string; title: string; subtitle: string }
+> = {
+  m: {
+    caps: "Aube & douceur",
+    pill: "Aube dorée",
+    mood: "Douceur d’aurore",
+    title: "L’Aube des Merveilles",
+    subtitle: "dans votre ciel, dans la douceur du matin.",
+  },
+  j: {
+    caps: "Douceur du jour & étincelles",
+    pill: "Midi solaire",
+    mood: "Havre de tendresse",
+    title: "La Journée des Merveilles",
+    subtitle: "illuminent déjà votre ciel aujourd’hui. Respirez, tout va bien.",
+  },
+  s: {
+    caps: "Crépuscule & poussière d’étoiles",
+    pill: "Crépuscule",
+    mood: "Nuit douce tombante",
+    title: "La Voûte Apaisante",
+    subtitle: "déposées dans la quiétude du soir.",
+  },
+  n: {
+    caps: "Nuit étoilée & paisible",
+    pill: "Nuit étoilée",
+    mood: "Sommeil bienveillant",
+    title: "La Nuit Étoilée",
+    subtitle: "veillent sur votre nuit.",
+  },
 };
 
-export const PLANET_MESSAGES: Record<Period, string[]> = {
-  m: [
-    "Bâillement général sur la planète. Le soleil se lève tout doucement.",
-    "Les Lumignons s’étirent. Toi aussi, si tu veux.",
-    "Nouveau jour, nouvelle pépite à trouver.",
-  ],
-  j: [
-    "Grand soleil sur la planète, les Pétillants sont déjà partout.",
-    "Une petite pause ? Les nuages te saluent.",
-    "Psst… ta planète a bâillé. C’est bon signe.",
-  ],
-  s: [
-    "Le soleil se couche, les lumières s’allument une à une.",
-    "Les Scintilles font l’inventaire de ta journée.",
-    "Un merci avant la nuit ? Les Lumignons adorent ça.",
-  ],
-  n: [
-    "Chut… les Roupillons dorment en tas.",
-    "La lune veille sur ta planète. Tu peux fermer les yeux.",
-    "Tout est calme. Respire doucement.",
-  ],
-};
+export const GENTLE_QUOTES = [
+  "Un ciel bienveillant qui veille sur vous chaque jour.",
+  "Être un parent imparfait mais présent est déjà un cadeau inestimable.",
+  "Chaque petite lumière compte.",
+  "Doucement, c’est aussi avancer.",
+];
+
+// Jauge de sérénité : un niveau par palier de jours où l’on a pris soin de soi.
+const LEVEL_STEPS = [0, 3, 7, 14, 30, 60, 100];
+const LEVEL_NAMES = ["Éveil", "Douceur", "Calme retrouvé", "Sérénité", "Lumière", "Rayonnement", "Voûte infinie"];
+
+export function serenityLevel(activeDays: number) {
+  let index = 0;
+  while (index < LEVEL_STEPS.length - 1 && activeDays >= LEVEL_STEPS[index + 1]) index++;
+  const last = index === LEVEL_STEPS.length - 1;
+  const from = LEVEL_STEPS[index];
+  const to = last ? from : LEVEL_STEPS[index + 1];
+  return {
+    level: index + 1,
+    name: LEVEL_NAMES[index],
+    progress: last ? 1 : (activeDays - from) / (to - from),
+    daysLeft: last ? 0 : to - activeDays,
+  };
+}
 
 export type PepiteFormat = {
   name: string;

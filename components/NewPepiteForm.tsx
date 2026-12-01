@@ -19,16 +19,16 @@ export default function NewPepiteForm() {
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <div>
-        <p className="font-display text-xs font-bold tracking-wider text-sun-strong uppercase">
+        <p className="label-caps text-gold-ink">
           Nouvelle pépite
         </p>
-        <h1 className="font-display text-3xl font-extrabold">{format.name}</h1>
+        <h1 className="font-display text-[32px] leading-tight font-semibold">{format.name}</h1>
       </div>
 
       <input type="hidden" name="format" value={format.name} />
 
       <label className="flex flex-col gap-2">
-        <span className="text-lg">{format.prompt}</span>
+        <span className="font-quote italic text-[22px] leading-snug">{format.prompt}</span>
         <textarea
           name="content"
           rows={5}
@@ -50,7 +50,7 @@ export default function NewPepiteForm() {
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        className="rounded-full bg-sun px-5 py-4 font-display text-lg font-bold text-sun-ink disabled:cursor-wait disabled:opacity-60"
+        className="rounded-full bg-cta px-5 py-4 font-display text-lg font-semibold text-cta-ink disabled:cursor-wait disabled:opacity-60"
       >
         {pending ? "Enregistrement…" : "Ajouter la pépite"}
       </button>

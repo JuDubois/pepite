@@ -64,12 +64,12 @@ npm run build
 
 ## L’app
 
-L’interface reprend le prototype Pépite et les maquettes Stitch : palette « Pépite Solaire » à l’aube et en journée, palette « Galaxie » le soir et la nuit. Le moment de la journée (`lib/period.ts`) est calculé avec l’horloge de l’appareil ; un script du layout le pose sur `<html data-period>` avant l’affichage.
+L’interface reprend le prototype Pépite et la dernière version des maquettes Stitch : « Accueil – Douceur » à l’aube et en journée, « Galaxie des Pépites » (nocturne) le soir et la nuit. Titres en Fraunces, citations en Cormorant Garamond italique, texte en Plus Jakarta Sans. Le moment de la journée (`lib/period.ts`) est calculé avec l’horloge de l’appareil ; un script du layout le pose sur `<html data-period>` avant l’affichage.
 
 Les écrans connectés sont dans `app/(app)/`, qui redirige vers `/connexion` sans session :
 
-- `/` (Mon Monde) : planète qui grandit avec les pépites, pépites du jour, souffle suggéré, série de jours ;
-- `/pepites` : ciel d’étoiles et liste par jour, avec suppression ; `/pepites/nouvelle` : formats de pépite selon le moment ;
+- `/` (Mon Monde) : constellation du jour (les pépites du jour reliées), jauge de sérénité, pépites du jour, souffle suggéré ;
+- `/pepites` : voûte du mois où chaque jour forme une constellation, filtres par format, liste par jour avec suppression ; `/pepites/nouvelle` : formats de pépite selon le moment ;
 - `/respiration` : cohérence cardiaque (1, 3 ou 5 minutes, cinq rythmes), le rythme choisi étant retenu sur l’appareil pour chaque moment ;
 - `/sanctuaire` (à venir) et `/profil`.
 

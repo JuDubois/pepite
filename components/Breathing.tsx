@@ -18,7 +18,7 @@ import { usePeriod } from "@/lib/use-period";
 import Icon from "./Icon";
 
 const PHASE_LABELS = ["Inspire", "Retiens", "Expire"] as const;
-const PHASE_COLORS = ["var(--sun)", "#C4B5FD", "#5EEAD4"] as const;
+const PHASE_COLORS = ["var(--gold)", "#C4B5FD", "#5EEAD4"] as const;
 const RING_LENGTH = 2 * Math.PI * 118;
 
 // Le rythme choisi est retenu sur l’appareil pour chaque moment de la journée.
@@ -166,23 +166,23 @@ export default function Breathing({ initialRhythm, initialDuration }: BreathingP
               strokeDasharray={RING_LENGTH.toFixed(1)}
               strokeDashoffset={RING_LENGTH.toFixed(1)}
               transform="rotate(-90 135 135)"
-              stroke="var(--sun)"
+              stroke="var(--gold)"
             />
           </svg>
           <div
             ref={orbRef}
             style={{ transform: "scale(0.55)" }}
-            className="grid size-56 place-content-center rounded-full bg-sun text-center text-[#2A1F00] shadow-[0_0_40px_var(--sun)] will-change-transform"
+            className="grid size-56 place-content-center rounded-full bg-gold text-center text-[#2A1F00] shadow-[0_0_40px_var(--gold)] will-change-transform"
           >
-            <span aria-live="polite" className="font-display text-xl font-extrabold">
+            <span aria-live="polite" className="font-display text-xl font-semibold">
               {PHASE_LABELS[phase]}
             </span>
-            <b ref={countRef} aria-hidden="true" className="font-display text-5xl leading-none">
+            <b ref={countRef} aria-hidden="true" className="font-display text-5xl leading-none font-semibold">
               {phases[0]}
             </b>
           </div>
         </div>
-        <p ref={timeRef} aria-hidden="true" className="text-center font-display text-3xl font-extrabold">
+        <p ref={timeRef} aria-hidden="true" className="text-center font-display text-[32px] leading-tight font-semibold">
           {duration}:00
         </p>
         <p className="text-center text-ink-muted">Rythme {RHYTHMS[rhythm].label}</p>
@@ -196,13 +196,13 @@ export default function Breathing({ initialRhythm, initialDuration }: BreathingP
         <p className="text-5xl" aria-hidden="true">
           ✨
         </p>
-        <h1 className="font-display text-3xl font-extrabold">Séance terminée</h1>
+        <h1 className="font-display text-[32px] leading-tight font-semibold">Séance terminée</h1>
         <p role="status" className="text-ink-muted">
           {saved === false
             ? "Bravo pour cette pause. Elle n’a pas pu être enregistrée, mais elle compte quand même."
             : "Une étoile s’allume pour toi. Les Lumignons applaudissent."}
         </p>
-        <Link href="/pepites/nouvelle" className="rounded-full bg-sun px-5 py-4 font-display font-bold text-sun-ink">
+        <Link href="/pepites/nouvelle" className="rounded-full bg-cta px-5 py-4 font-display text-lg font-semibold text-cta-ink">
           Noter une pépite
         </Link>
         <Link href="/" className="rounded-full border-2 border-outline-soft px-5 py-3 font-bold">
@@ -215,8 +215,8 @@ export default function Breathing({ initialRhythm, initialDuration }: BreathingP
   return (
     <>
       <header>
-        <p className="font-display text-xs font-bold tracking-wider text-sun-strong uppercase">Respiration</p>
-        <h1 className="font-display text-3xl font-extrabold">Cohérence cardiaque</h1>
+        <p className="label-caps text-gold-ink">Respiration</p>
+        <h1 className="font-display text-[32px] leading-tight font-semibold">Cohérence cardiaque</h1>
         <p className="mt-1 text-ink-muted">
           Choisis le rythme qui te convient aujourd’hui. Trop dur ? Prends plus doux : l’app retient ton choix pour ce
           moment de la journée.
@@ -236,7 +236,7 @@ export default function Breathing({ initialRhythm, initialDuration }: BreathingP
               aria-pressed={duration === value}
               onClick={() => setChosenDuration(value)}
               className={`flex-1 rounded-2xl border-2 py-2.5 font-bold ${
-                duration === value ? "border-sun-strong bg-sun text-sun-ink" : "border-outline-soft"
+                duration === value ? "border-[#CFE3F5] bg-sky text-sky-ink" : "border-outline-soft"
               }`}
             >
               {value} min
@@ -261,7 +261,7 @@ export default function Breathing({ initialRhythm, initialDuration }: BreathingP
                 if (period) storeRhythm(period, id);
               }}
               className={`rounded-2xl border-2 px-2 py-2.5 font-bold ${
-                rhythm === id ? "border-sun-strong bg-sun text-sun-ink" : "border-outline-soft"
+                rhythm === id ? "border-[#CFE3F5] bg-sky text-sky-ink" : "border-outline-soft"
               }`}
             >
               {RHYTHMS[id].label}
@@ -281,7 +281,7 @@ export default function Breathing({ initialRhythm, initialDuration }: BreathingP
           setSaved(null);
           setStep("running");
         }}
-        className="flex items-center justify-center gap-2 rounded-full bg-action px-5 py-4 font-display text-lg font-bold text-action-ink"
+        className="flex items-center justify-center gap-2 rounded-full bg-cta px-5 py-4 font-display text-lg font-semibold text-cta-ink"
       >
         <Icon name="play" size={18} />
         Commencer

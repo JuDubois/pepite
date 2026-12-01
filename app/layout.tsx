@@ -1,17 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { PERIOD_INIT_SCRIPT } from "@/lib/period";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["500", "700", "800"],
 });
 
-const nunitoSans = Nunito_Sans({
-  variable: "--font-nunito-sans",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -32,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-period="j"
       // Le script ci-dessous remplace data-period avant l’hydratation.
       suppressHydrationWarning
-      className={`${jakarta.variable} ${nunitoSans.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${fraunces.variable} ${cormorant.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: PERIOD_INIT_SCRIPT }} />

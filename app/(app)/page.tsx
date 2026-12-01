@@ -20,14 +20,13 @@ export default async function Home({
   // 120 jours d’activité suffisent pour calculer la série en cours.
   const activitySince = daysAgo(120);
 
-  const [recent, total, pepiteDays, breathDays] = await Promise.all([
+  const [recent, pepiteDays, breathDays] = await Promise.all([
     supabase
       .from("pepites")
       .select("id, content, format, created_at")
       .gte("created_at", recentSince)
       .order("created_at", { ascending: false })
       .limit(50),
-    supabase.from("pepites").select("id", { count: "exact", head: true }),
     supabase
       .from("pepites")
       .select("created_at")
@@ -42,14 +41,13 @@ export default async function Home({
       .limit(1000),
   ]);
 
-  const loadFailed = Boolean(recent.error || total.error || pepiteDays.error || breathDays.error);
+  const loadFailed = Boolean(recent.error || pepiteDays.error || breathDays.error);
 
   return (
     <HomeView
       welcome={inscription === "1"}
       loadFailed={loadFailed}
       recentPepites={recent.data ?? []}
-      pepiteCount={total.count ?? 0}
       pepiteTimes={(pepiteDays.data ?? []).map((row) => row.created_at)}
       breathTimes={(breathDays.data ?? []).map((row) => row.created_at)}
     />

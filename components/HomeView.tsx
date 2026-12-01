@@ -1,24 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { RHYTHMS, SUGGESTED_DURATION, SUGGESTED_RHYTHM } from "@/lib/breathing";
-import {
-  PERIOD_GREETING,
-  PERIODS,
-  PLANET_MESSAGES,
-  localDayKey,
-} from "@/lib/period";
+import { GENTLE_QUOTES, PERIOD_TEXT, localDayKey, serenityLevel } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
+import DayConstellation from "./DayConstellation";
 import Icon from "./Icon";
 import PepiteCard, { type PepiteRow } from "./PepiteCard";
-import Planet from "./Planet";
 
 type HomeViewProps = {
   welcome: boolean;
   loadFailed: boolean;
   recentPepites: PepiteRow[];
-  pepiteCount: number;
   pepiteTimes: string[];
   breathTimes: string[];
 };
@@ -46,18 +39,11 @@ function streakOf(pepiteDays: Set<string>, breathDays: Set<string>, now: Date) {
   return streak;
 }
 
-export default function HomeView({
-  welcome,
-  loadFailed,
-  recentPepites,
-  pepiteCount,
-  pepiteTimes,
-  breathTimes,
-}: HomeViewProps) {
+export default function HomeView({ welcome, loadFailed, recentPepites, pepiteTimes, breathTimes }: HomeViewProps) {
   // Null pendant le rendu serveur : tout ce qui dépend de l’heure locale
   // n’est affiché qu’une fois sur l’appareil.
   const period = usePeriod();
-  const [messageIndex, setMessageIndex] = useState(0);
+  const text = PERIOD_TEXT[period ?? "j"];
 
   const now = new Date();
   const today = period ? localDayKey(now) : null;
@@ -66,48 +52,44 @@ export default function HomeView({
     : [];
   const pepiteDays = new Set(pepiteTimes.map((iso) => localDayKey(new Date(iso))));
   const breathDays = new Set(breathTimes.map((iso) => localDayKey(new Date(iso))));
-  const notedToday = today ? pepiteDays.has(today) : false;
-  const breathedToday = today ? breathDays.has(today) : false;
+  const activeDays = new Set([...pepiteDays, ...breathDays]).size;
   const streak = period ? streakOf(pepiteDays, breathDays, now) : 0;
+  const serenity = serenityLevel(activeDays);
+  const night = period === "s" || period === "n";
 
   const rhythm = period ? SUGGESTED_RHYTHM[period] : "46";
   const duration = period ? SUGGESTED_DURATION[period] : 1;
-  const messages = period ? PLANET_MESSAGES[period] : [];
-  const time = period
-    ? `${String(now.getHours()).padStart(2, "0")}h${String(now.getMinutes()).padStart(2, "0")}`
-    : "";
+  const sparkCount = todayPepites.length;
 
   return (
     <>
       <header className="flex items-center gap-3">
-        <span className="grid size-11 flex-none place-items-center rounded-full bg-sun text-sun-ink">
-          <Icon name="star" size={20} />
+        <span className="grid size-12 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#F9D3E3,#D6CCF8)] text-[#6B4FD0] shadow-[0_6px_16px_rgba(120,90,220,0.2)]">
+          <Icon name="sparkles" size={22} />
         </span>
-        <div className="flex-1">
-          <p className="font-display text-xl leading-tight font-extrabold">
-            Pépite <span className="text-sun-strong">✦</span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-2xl leading-none font-semibold">
+            Pépite <span className="text-base text-gold">✦</span>
           </p>
-          <p className="text-sm text-ink-muted">Mon Monde</p>
+          <p className="label-caps mt-1 text-gold-ink">✦ {text.caps}</p>
         </div>
-        {period && (
-          <span
-            className="rounded-full border border-outline-soft bg-card px-3 py-1.5 text-sm font-bold"
-            aria-label={`Série de ${streak} jour${streak > 1 ? "s" : ""}`}
-          >
-            ✦ {streak}
+        <span className="flex flex-none items-center gap-1.5 rounded-full border border-outline-soft bg-card px-3 py-1.5 text-xs font-bold">
+          {period ? text.pill : ""}
+          <span className="text-gold">
+            <Icon name={night ? "moon" : "sun"} size={16} />
           </span>
-        )}
+        </span>
         <Link
           href="/profil"
           aria-label="Profil"
-          className="grid size-10 flex-none place-items-center rounded-full bg-sun-strong text-surface"
+          className="grid size-10 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#59527F,#8F85BF)] text-white"
         >
           <Icon name="user" size={18} />
         </Link>
       </header>
 
       {welcome && (
-        <p role="status" className="rounded-3xl bg-mint p-4">
+        <p role="status" className="rounded-3xl bg-mint p-4 text-teal-ink">
           Bienvenue ! Ton compte est prêt et tu es connecté·e.
         </p>
       )}
@@ -118,151 +100,136 @@ export default function HomeView({
         </p>
       )}
 
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" aria-label="Moments de la journée">
-        {PERIODS.map((item) => {
-          const current = item.id === period;
-          return (
-            <li
-              key={item.id}
-              aria-current={current ? "time" : undefined}
-              className={`flex flex-none items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-bold ${
-                current
-                  ? "border-transparent bg-sun text-sun-ink"
-                  : "border-outline-soft bg-card text-ink-muted"
-              }`}
-            >
-              <Icon name={item.id === "s" || item.id === "n" ? "moon" : "sun"} size={15} />
-              {item.label} {item.hours}
-              {current && <span aria-hidden="true">•</span>}
-            </li>
-          );
-        })}
-      </ul>
-
       {period && (
-        <p className="flex items-start gap-3 rounded-3xl bg-surface-container p-3.5 text-sm">
-          <span className="grid size-8 flex-none place-items-center rounded-full bg-sun text-sun-ink">
-            <Icon name="sparkles" size={16} />
-          </span>
-          <span>
-            <b>{time}</b> • {PERIOD_GREETING[period]}
-          </span>
-        </p>
+        <div className="flex flex-col gap-2">
+          <p className="flex w-fit items-center gap-1.5 rounded-full border border-[#F5E1A4] bg-[#FFF6DA] px-3 py-1.5 text-xs font-bold text-gold-ink">
+            <span className="text-gold">✦</span> Bonjour • {text.mood}
+            {streak > 0 && <span className="text-ink-muted"> • série de {streak} jour{streak > 1 ? "s" : ""}</span>}
+          </p>
+          <h1 className="font-display text-[32px] leading-tight font-semibold">
+            {text.title} <span className="text-gold">✨</span>
+          </h1>
+          <p className="text-ink-muted">
+            <b className="text-teal-ink">
+              {sparkCount === 0
+                ? "Aucune étincelle encore"
+                : `${sparkCount} petite${sparkCount > 1 ? "s" : ""} étincelle${sparkCount > 1 ? "s" : ""}`}
+            </b>{" "}
+            {sparkCount === 0 ? "aujourd’hui. La première est la plus douce à trouver." : text.subtitle}
+          </p>
+        </div>
       )}
 
-      <section aria-label="Ta planète" className="rounded-[32px] bg-surface-container p-3">
-        {period ? (
-          <Planet period={period} pepiteCount={pepiteCount} />
-        ) : (
-          <div className="aspect-[300/260]" />
-        )}
-        {period && (
-          <button
-            type="button"
-            onClick={() => setMessageIndex((index) => (index + 1) % messages.length)}
-            className="mx-auto -mt-4 block w-[85%] rounded-3xl bg-card px-4 py-3 text-center text-sm font-semibold shadow-sm"
-          >
-            {messages[messageIndex % messages.length]}
-            <span className="sr-only"> (toucher pour un autre message)</span>
-          </button>
-        )}
-      </section>
+      {period ? <DayConstellation pepites={[...todayPepites].reverse()} /> : <div className="h-64 rounded-[30px] bg-vault" />}
+
+      <Link
+        href="/pepites/nouvelle"
+        className="bg-cta flex items-center justify-center gap-2 rounded-full border border-white/40 px-5 py-4 font-display font-semibold whitespace-nowrap text-cta-ink shadow-[0_8px_22px_rgba(110,160,150,0.18)]"
+      >
+        <span className="text-gold">✦</span>
+        Déposer une nouvelle pépite
+        <span className="font-quote italic text-sm opacity-60">| +1 étincelle</span>
+      </Link>
+
+      {period && (
+        <section aria-labelledby="jauge" className="rounded-[28px] border border-outline-soft bg-surface-container p-4">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 flex-none place-items-center rounded-full border border-outline-soft bg-card text-[#8A5A7A]">
+              <Icon name="flower" size={20} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 id="jauge" className="text-lg leading-tight font-bold">
+                {night ? "Votre voûte d’apaisement" : "Votre jauge de sérénité"}
+              </h2>
+              <p className="text-xs text-ink-muted">Baromètre intérieur sans aucun jugement</p>
+            </div>
+            <span className="flex-none rounded-2xl border border-outline-soft bg-accent-soft px-2.5 py-1.5 text-center text-xs leading-tight font-bold text-accent">
+              Niveau {serenity.level}
+              <br />
+              {serenity.name}
+            </span>
+          </div>
+          <div className="mt-4 flex justify-between gap-2 text-xs text-ink-muted">
+            <span className="font-quote italic text-sm">
+              {activeDays} jour{activeDays > 1 ? "s" : ""} pris pour toi
+            </span>
+            <span className="font-bold text-teal-ink">
+              {serenity.daysLeft ? `✦ ${serenity.daysLeft} j avant le niveau suivant` : "✦ Voûte complète"}
+            </span>
+          </div>
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-outline-soft">
+            <i className="bg-bar block h-full rounded-full" style={{ width: `${Math.max(4, Math.round(serenity.progress * 100))}%` }} />
+          </div>
+          <p className="mt-3 font-quote italic text-[15px] text-ink-muted">« {GENTLE_QUOTES[activeDays % GENTLE_QUOTES.length]} »</p>
+        </section>
+      )}
 
       <section aria-labelledby="pepites-du-jour" className="flex flex-col gap-3">
-        <h2 id="pepites-du-jour" className="font-display text-xl font-bold">
-          Les pépites du jour{" "}
+        <div className="flex items-center gap-2">
+          <h2 id="pepites-du-jour" className="min-w-0 flex-1 text-xl leading-tight font-bold">
+            Les Pépites du Jour
+          </h2>
           {period && (
-            <span className="text-base text-sun-strong">
-              ({todayPepites.length} trouvée{todayPepites.length > 1 ? "s" : ""})
+            <span className="flex-none rounded-full border border-[#F5E1A4] bg-[#FFF6DA] px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[#8A5A00]">
+              {sparkCount} trouvée{sparkCount > 1 ? "s" : ""} ✨
             </span>
           )}
-        </h2>
-        {period && todayPepites.length > 0 && (
-          <ul className="flex flex-col gap-2.5">
+          <Link href="/pepites" className="flex-none font-quote text-[15px] whitespace-nowrap text-accent italic">
+            Tout voir →
+          </Link>
+        </div>
+        {period && sparkCount > 0 && (
+          <ul className="flex flex-col gap-3">
             {todayPepites.slice(0, 3).map((pepite, index) => (
               <PepiteCard key={pepite.id} pepite={pepite} index={index} />
             ))}
           </ul>
         )}
-        {period && todayPepites.length === 0 && (
-          <p className="text-ink-muted">
+        {period && sparkCount === 0 && (
+          <p className="font-quote italic text-lg text-ink-muted">
             Aucune pépite pour le moment. La première est la plus douce à trouver.
           </p>
         )}
-        <Link
-          href="/pepites/nouvelle"
-          className="flex items-center justify-center gap-3 rounded-full bg-sun px-5 py-4 text-center font-display font-bold text-sun-ink shadow-[0_8px_22px_rgba(180,140,0,0.18)]"
-        >
-          <Icon name="plus" size={22} />
-          Noter une nouvelle pépite sans pression
-        </Link>
       </section>
 
       {period && (
-        <section aria-labelledby="souffle" className="rounded-[28px] bg-surface-container p-4">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-full bg-sky text-sky-ink">
-              <Icon name="wind" size={20} />
-            </span>
-            <div className="flex-1">
-              <h2 id="souffle" className="font-display text-lg leading-tight font-bold">
-                Le Souffle du jour
-              </h2>
-              <p className="text-sm text-ink-muted">
-                {duration} min de cohérence cardiaque, rythme {RHYTHMS[rhythm].label}
-              </p>
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-3 rounded-3xl bg-card p-3">
-            <p className="flex-1 text-sm">
-              <b className="block">Inspire doucement</b>
-              {RHYTHMS[rhythm].phases[0]} secondes, puis laisse l’air repartir.
+        <section
+          aria-labelledby="souffle"
+          className="flex items-center gap-3 rounded-[28px] border border-outline-soft bg-card p-4 shadow-soft"
+        >
+          <span className="grid size-14 flex-none place-items-center rounded-full border-[5px] border-outline-soft border-t-[#6FE0C8] border-r-[#6FE0C8] text-teal-ink">
+            <Icon name="wind" size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="souffle" className="font-quote text-[21px] leading-tight font-bold">
+              Le Souffle <span className="whitespace-nowrap">Céleste <span className="text-gold">✦</span></span>
+            </h2>
+            <p className="font-quote italic text-[15px] text-ink-muted">
+              {duration} min de respiration apaisante, {RHYTHMS[rhythm].label}
             </p>
-            <Link
-              href={`/respiration?rythme=${rhythm}&duree=${duration}`}
-              className="flex items-center gap-1.5 rounded-full bg-action px-4 py-2.5 text-sm font-bold text-action-ink"
-            >
-              <Icon name="play" size={14} />
-              Respirer
-            </Link>
           </div>
+          <Link
+            href={`/respiration?rythme=${rhythm}&duree=${duration}`}
+            className="bg-cta flex flex-none items-center gap-1.5 rounded-full px-4 py-3 text-sm font-bold text-cta-ink"
+          >
+            <Icon name="play" size={14} />
+            Respirer
+          </Link>
         </section>
       )}
 
       {period && (
-        <section aria-labelledby="ma-journee" className="rounded-[28px] bg-card p-4 shadow-sm">
-          <h2 id="ma-journee" className="font-display text-xs font-bold tracking-wider text-ink-muted uppercase">
-            Ta journée, sans pression
-          </h2>
-          <ul className="mt-3 grid grid-cols-2 gap-2.5">
-            <li>
-              <Link
-                href="/respiration"
-                className={`flex items-center gap-2 rounded-2xl p-3 font-bold ${breathedToday ? "bg-mint" : "bg-surface-container"}`}
-              >
-                <span className="grid size-6 place-items-center rounded-full border-2 border-current">
-                  {breathedToday && <Icon name="check" size={14} />}
-                </span>
-                Respirer
-                <span className="sr-only">{breathedToday ? " : fait aujourd’hui" : " : pas encore fait"}</span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/pepites/nouvelle"
-                className={`flex items-center gap-2 rounded-2xl p-3 font-bold ${notedToday ? "bg-mint" : "bg-surface-container"}`}
-              >
-                <span className="grid size-6 place-items-center rounded-full border-2 border-current">
-                  {notedToday && <Icon name="check" size={14} />}
-                </span>
-                Une pépite
-                <span className="sr-only">{notedToday ? " : faite aujourd’hui" : " : pas encore faite"}</span>
-              </Link>
-            </li>
-          </ul>
-          <p className="mt-3 text-sm text-ink-muted">
-            Respirer et noter une pépite le même jour allonge ta série. Un jour manqué ne la casse pas.
-          </p>
+        <section className="flex items-center gap-3 rounded-[28px] border border-outline-soft bg-surface-container p-4">
+          <span className="grid size-12 flex-none place-items-center rounded-full border border-[#CFE3F5] bg-sky text-sky-ink">
+            <Icon name="cloud" size={22} />
+          </span>
+          <div>
+            <h2 className="text-lg leading-snug font-bold">Un ciel sans attente ni jugement</h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Chaque souffle déposé ici allège votre journée de parent. Même la plus humble étincelle éclaire
+              l’obscurité.
+            </p>
+          </div>
         </section>
       )}
     </>

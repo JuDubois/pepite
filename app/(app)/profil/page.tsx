@@ -7,7 +7,7 @@ export default async function Profil() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="font-display text-3xl font-extrabold">Profil</h1>
+      <h1 className="font-display text-[32px] leading-tight font-semibold">Profil</h1>
       <div className="rounded-3xl bg-surface-container p-4">
         <p className="text-sm text-ink-muted">Connecté·e avec</p>
         <p className="font-bold break-all">{email ?? "ton compte"}</p>

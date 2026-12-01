@@ -33,7 +33,7 @@ export default function BottomNav() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex flex-col items-center gap-0.5 rounded-[22px] px-1 py-1.5 text-[11px] font-bold transition-colors ${
-                  active ? "bg-sun text-sun-ink" : "text-ink-muted hover:text-ink"
+                  active ? "bg-sky text-sky-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >
                 <Icon name={tab.icon} size={22} />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Icon from "./Icon";
+import Icon, { type IconName } from "./Icon";
 
 export type PepiteRow = {
   id: string;
@@ -8,11 +8,30 @@ export type PepiteRow = {
   created_at: string;
 };
 
-const TONES = [
-  "bg-sky text-sky-ink",
-  "bg-peach text-peach-ink",
-  "bg-surface-high text-ink",
-] as const;
+// Variantes des cartes de la maquette : icône bordée, couleur de l’heure et badge.
+const TONES: { icon: IconName; iconClass: string; timeClass: string; badge: string; badgeClass: string }[] = [
+  {
+    icon: "coffee",
+    iconClass: "border-[#BFEBDD] bg-[#EEFAF5] text-[#2F7A6A]",
+    timeClass: "text-teal-ink",
+    badge: "Or pur",
+    badgeClass: "border-[#F5E1A4] bg-[#FFF6DA] text-[#8A5A00]",
+  },
+  {
+    icon: "smile",
+    iconClass: "border-[#F7E2A8] bg-[#FFF8E3] text-[#C77A1A]",
+    timeClass: "text-peach-ink",
+    badge: "Éclat",
+    badgeClass: "border-[#E4DAFA] bg-[#F5F0FF] text-[#7A4FD0]",
+  },
+  {
+    icon: "moon",
+    iconClass: "border-[#E4DAFA] bg-[#F7F3FF] text-[#7A4FD0]",
+    timeClass: "text-accent",
+    badge: "Havre",
+    badgeClass: "border-[#BFEBDD] bg-[#EEFAF5] text-[#2F7A6A]",
+  },
+];
 
 export function timeLabel(iso: string) {
   const date = new Date(iso);
@@ -25,19 +44,24 @@ type PepiteCardProps = {
   action?: ReactNode;
 };
 
-// Carte pastel des maquettes Stitch : heure et format en petites
-// capitales, puis le texte de la pépite.
 export default function PepiteCard({ pepite, index, action }: PepiteCardProps) {
+  const tone = TONES[index % TONES.length];
+
   return (
-    <li className={`flex gap-3 rounded-3xl p-3.5 ${TONES[index % TONES.length]}`}>
-      <span className="grid size-10 flex-none place-items-center rounded-2xl bg-card/80 text-ink">
-        <Icon name={index % 3 === 1 ? "smile" : index % 3 === 2 ? "heart" : "coffee"} size={20} />
+    <li className="flex gap-3.5 rounded-[26px] border border-outline-soft bg-card p-4 shadow-soft">
+      <span className={`grid size-12 flex-none place-items-center rounded-2xl border ${tone.iconClass}`}>
+        <Icon name={tone.icon} size={22} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-display text-[11px] font-bold tracking-wide uppercase opacity-80">
-          {timeLabel(pepite.created_at)} • {pepite.format}
-        </p>
-        <p className="mt-0.5 break-words">{pepite.content}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className={`label-caps tracking-[0.04em] ${tone.timeClass}`}>
+            {timeLabel(pepite.created_at).replace("H", ":")} • {pepite.format}
+          </p>
+          <span className={`flex-none rounded-full border px-2 py-0.5 text-[11px] font-bold ${tone.badgeClass}`}>
+            ✦ {tone.badge}
+          </span>
+        </div>
+        <p className="mt-1 font-quote text-[19px] leading-snug font-bold break-words">{pepite.content}</p>
       </div>
       {action}
     </li>

@@ -1,64 +1,73 @@
 @import "tailwindcss";
 
 /*
- * Palette « Pépite Solaire » (Stitch) pour l’aube et la journée,
- * palette « Galaxie » le soir et la nuit. Le moment est posé sur <html>
- * par un script du layout (data-period = m, j, s ou n).
+ * Dernière version Stitch : « Accueil – Douceur » à l’aube et en journée,
+ * « Galaxie des Pépites » (nocturne) le soir et la nuit. Le moment est
+ * posé sur <html> par un script du layout (data-period = m, j, s ou n).
  */
 :root {
   color-scheme: light;
-  --surface: #fdf9f1;
-  --surface-low: #f7f3eb;
-  --surface-container: #f1ede6;
-  --surface-high: #ece8e0;
+  --surface: #fcf9f4;
+  --surface-end: #f8f3ec;
+  --surface-container: #f6f3ec;
+  --surface-high: #efeae0;
   --card: #ffffff;
-  --ink: #1c1c17;
-  --ink-muted: #4c4637;
-  --outline: #7d7765;
-  --outline-soft: #e3dccb;
-  --sun: #ffe176;
-  --sun-ink: #3a3000;
-  --sun-strong: #715d00;
-  --sky: #d7ebfd;
-  --sky-ink: #1d3a52;
-  --peach: #ffe0cc;
-  --peach-ink: #5a3418;
-  --mint: #c9ecc2;
-  --action: #3f5a75;
-  --action-ink: #ffffff;
+  --ink: #1d1b26;
+  --ink-muted: #6b6573;
+  --outline: #a39d92;
+  --outline-soft: #eee8df;
+  --accent: #7a4fd0;
+  --accent-soft: #f3effc;
+  --gold: #e9a91f;
+  --gold-ink: #8a5a00;
+  --teal-ink: #2f7a6a;
+  --sky: #e3effa;
+  --sky-ink: #2e6aa3;
+  --peach: #fbefea;
+  --peach-ink: #9a4a22;
+  --mint: #e6f6ef;
+  --cta: linear-gradient(90deg, #b8ebd6, #c4dcfb, #d9cffa);
+  --cta-ink: #1e1a3c;
+  --bar: linear-gradient(90deg, #6ec6f0, #6fe0c8, #a58bef);
+  --vault: linear-gradient(165deg, #1f2556 0%, #2c2c6c 55%, #44398a 100%);
   --danger: #b3261e;
   --nav: #ffffff;
+  --shadow: 0 8px 24px rgba(120, 100, 70, 0.07);
 }
 
 :root[data-period="s"],
 :root[data-period="n"] {
   color-scheme: dark;
-  --surface: #12121c;
-  --surface-low: #181824;
-  --surface-container: #1e1d2b;
-  --surface-high: #26253a;
-  --card: #201f2e;
-  --ink: #eceaf6;
-  --ink-muted: #aaa7c2;
-  --outline: #8d89a8;
-  --outline-soft: #302e45;
-  --sun: #f2c94c;
-  --sun-ink: #2a2000;
-  --sun-strong: #f2c94c;
-  --sky: #1f2a4d;
-  --sky-ink: #cddcff;
-  --peach: #3a2436;
-  --peach-ink: #ffd6e6;
-  --mint: #234238;
-  --action: #4a3d9c;
-  --action-ink: #ffffff;
+  --surface: #0f1226;
+  --surface-end: #0a0c1c;
+  --surface-container: #171a35;
+  --surface-high: #1f2344;
+  --card: #151834;
+  --ink: #edebff;
+  --ink-muted: #a3a5cf;
+  --outline: #6e70a0;
+  --outline-soft: #2b2f58;
+  --accent: #b3a6ff;
+  --accent-soft: #26244f;
+  --gold: #ffd76a;
+  --gold-ink: #ffd76a;
+  --teal-ink: #7af0d0;
+  --sky: #1b2a4f;
+  --sky-ink: #bfd7ff;
+  --peach: #2e1d33;
+  --peach-ink: #ffcfe0;
+  --mint: #133b37;
+  --cta: linear-gradient(90deg, #5eead4, #8af5df);
+  --cta-ink: #06302b;
+  --bar: linear-gradient(90deg, #5eead4, #7af0d0, #a99bff);
+  --vault: linear-gradient(165deg, #141838 0%, #1b1f45 60%, #241f55 100%);
   --danger: #ffb4ab;
-  --nav: #181824;
+  --nav: #12152c;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
 @theme inline {
   --color-surface: var(--surface);
-  --color-surface-low: var(--surface-low);
   --color-surface-container: var(--surface-container);
   --color-surface-high: var(--surface-high);
   --color-card: var(--card);
@@ -66,36 +75,57 @@
   --color-ink-muted: var(--ink-muted);
   --color-outline: var(--outline);
   --color-outline-soft: var(--outline-soft);
-  --color-sun: var(--sun);
-  --color-sun-ink: var(--sun-ink);
-  --color-sun-strong: var(--sun-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-teal-ink: var(--teal-ink);
   --color-sky: var(--sky);
   --color-sky-ink: var(--sky-ink);
   --color-peach: var(--peach);
   --color-peach-ink: var(--peach-ink);
   --color-mint: var(--mint);
-  --color-action: var(--action);
-  --color-action-ink: var(--action-ink);
+  --color-cta-ink: var(--cta-ink);
   --color-danger: var(--danger);
   --color-nav: var(--nav);
-  --font-sans: var(--font-nunito-sans);
-  --font-display: var(--font-jakarta);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-fraunces);
+  --font-quote: var(--font-cormorant);
+  --shadow-soft: var(--shadow);
 }
 
 body {
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--surface), var(--surface-end)) fixed;
   color: var(--ink);
   transition: background-color 0.6s, color 0.6s;
 }
 
 :focus-visible {
-  outline: 3px solid var(--sun-strong);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+/* Bouton principal en dégradé pastel (jour) ou turquoise (nuit). */
+.bg-cta {
+  background: var(--cta);
+}
+
+.bg-bar {
+  background: var(--bar);
+}
+
+/* Voûte étoilée : toujours nocturne, même en plein jour. */
+.bg-vault {
+  background: var(--vault);
+}
+
+/* Libellé en petites capitales des maquettes. */
+.label-caps {
+  font-family: var(--font-jakarta);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 @keyframes twinkle {
@@ -103,9 +133,14 @@ body {
   50% { opacity: 1; }
 }
 
-@keyframes drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(22px); }
+@keyframes glow {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 400; }
+  to { stroke-dashoffset: 0; }
 }
 
 @keyframes rise-in {
@@ -113,15 +148,13 @@ body {
   to { opacity: 1; transform: none; }
 }
 
-.animate-bob { animation: bob 3.2s ease-in-out infinite; }
 .animate-twinkle { animation: twinkle 3s ease-in-out infinite; }
-.animate-drift { animation: drift 16s ease-in-out infinite alternate; }
+.animate-glow { animation: glow 3s ease-in-out infinite; }
 .animate-rise-in { animation: rise-in 0.5s ease both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-bob,
   .animate-twinkle,
-  .animate-drift,
+  .animate-glow,
   .animate-rise-in {
     animation: none !important;
   }
