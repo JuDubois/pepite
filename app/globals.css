@@ -1,26 +1,128 @@
 @import "tailwindcss";
 
+/*
+ * Palette « Pépite Solaire » (Stitch) pour l’aube et la journée,
+ * palette « Galaxie » le soir et la nuit. Le moment est posé sur <html>
+ * par un script du layout (data-period = m, j, s ou n).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --surface: #fdf9f1;
+  --surface-low: #f7f3eb;
+  --surface-container: #f1ede6;
+  --surface-high: #ece8e0;
+  --card: #ffffff;
+  --ink: #1c1c17;
+  --ink-muted: #4c4637;
+  --outline: #7d7765;
+  --outline-soft: #e3dccb;
+  --sun: #ffe176;
+  --sun-ink: #3a3000;
+  --sun-strong: #715d00;
+  --sky: #d7ebfd;
+  --sky-ink: #1d3a52;
+  --peach: #ffe0cc;
+  --peach-ink: #5a3418;
+  --mint: #c9ecc2;
+  --action: #3f5a75;
+  --action-ink: #ffffff;
+  --danger: #b3261e;
+  --nav: #ffffff;
+}
+
+:root[data-period="s"],
+:root[data-period="n"] {
+  color-scheme: dark;
+  --surface: #12121c;
+  --surface-low: #181824;
+  --surface-container: #1e1d2b;
+  --surface-high: #26253a;
+  --card: #201f2e;
+  --ink: #eceaf6;
+  --ink-muted: #aaa7c2;
+  --outline: #8d89a8;
+  --outline-soft: #302e45;
+  --sun: #f2c94c;
+  --sun-ink: #2a2000;
+  --sun-strong: #f2c94c;
+  --sky: #1f2a4d;
+  --sky-ink: #cddcff;
+  --peach: #3a2436;
+  --peach-ink: #ffd6e6;
+  --mint: #234238;
+  --action: #4a3d9c;
+  --action-ink: #ffffff;
+  --danger: #ffb4ab;
+  --nav: #181824;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: var(--surface);
+  --color-surface-low: var(--surface-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-high: var(--surface-high);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-outline: var(--outline);
+  --color-outline-soft: var(--outline-soft);
+  --color-sun: var(--sun);
+  --color-sun-ink: var(--sun-ink);
+  --color-sun-strong: var(--sun-strong);
+  --color-sky: var(--sky);
+  --color-sky-ink: var(--sky-ink);
+  --color-peach: var(--peach);
+  --color-peach-ink: var(--peach-ink);
+  --color-mint: var(--mint);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-danger: var(--danger);
+  --color-nav: var(--nav);
+  --font-sans: var(--font-nunito-sans);
+  --font-display: var(--font-jakarta);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  transition: background-color 0.6s, color 0.6s;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun-strong);
+  outline-offset: 2px;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(22px); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-bob { animation: bob 3.2s ease-in-out infinite; }
+.animate-twinkle { animation: twinkle 3s ease-in-out infinite; }
+.animate-drift { animation: drift 16s ease-in-out infinite alternate; }
+.animate-rise-in { animation: rise-in 0.5s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bob,
+  .animate-twinkle,
+  .animate-drift,
+  .animate-rise-in {
+    animation: none !important;
+  }
 }

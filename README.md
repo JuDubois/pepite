@@ -62,4 +62,17 @@ npx tsc --noEmit --incremental false
 npm run build
 ```
 
-Les pépites sont encore gérées en mémoire dans le composant d’apprentissage. Leur sauvegarde en base et leurs règles d’accès constituent l’étape suivante.
+## L’app
+
+L’interface reprend le prototype Pépite et les maquettes Stitch : palette « Pépite Solaire » à l’aube et en journée, palette « Galaxie » le soir et la nuit. Le moment de la journée (`lib/period.ts`) est calculé avec l’horloge de l’appareil ; un script du layout le pose sur `<html data-period>` avant l’affichage.
+
+Les écrans connectés sont dans `app/(app)/`, qui redirige vers `/connexion` sans session :
+
+- `/` (Mon Monde) : planète qui grandit avec les pépites, pépites du jour, souffle suggéré, série de jours ;
+- `/pepites` : ciel d’étoiles et liste par jour, avec suppression ; `/pepites/nouvelle` : formats de pépite selon le moment ;
+- `/respiration` : cohérence cardiaque (1, 3 ou 5 minutes, cinq rythmes), le rythme choisi étant retenu sur l’appareil pour chaque moment ;
+- `/sanctuaire` (à venir) et `/profil`.
+
+Les données sont dans Supabase, tables `pepites` et `breathing_sessions` (`supabase/migrations/20261201000000_pepites_and_breathing.sql`, à exécuter dans le SQL Editor sur un nouveau projet). Les règles RLS limitent chaque compte à ses propres lignes.
+
+Prochaines étapes du prototype : enfants et leurs constellations, constellations personnelles, défis de la semaine, check-in nuit et humeur, mode « journée dure », Sanctuaire et bilan.

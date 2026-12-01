@@ -15,7 +15,7 @@ export default function SubmitButton({ label, pendingLabel }: SubmitButtonProps)
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="rounded-lg bg-blue-900 px-4 py-3 font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 disabled:cursor-wait disabled:opacity-60"
+      className="rounded-full bg-action px-5 py-3 font-bold text-action-ink transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
     >
       {pending ? pendingLabel : label}
     </button>
