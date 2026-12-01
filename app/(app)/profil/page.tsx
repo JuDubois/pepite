@@ -1,17 +1,19 @@
+import BirthdayFields from "@/components/BirthdayFields";
 import ConfirmForm from "@/components/ConfirmForm";
 import ConstellationSvg from "@/components/ConstellationSvg";
 import SubmitButton from "@/components/SubmitButton";
 import { logout } from "@/app/connexion/actions";
-import { ANIMALS, WORLDS, WORLD_IDS, childProgress } from "@/lib/children";
+import { WORLDS, WORLD_IDS, childProgress, childSign } from "@/lib/children";
 import { loadChildren } from "@/lib/supabase/children";
 import { requireUser } from "@/lib/supabase/require-user";
-import { addChild, changeWorld, removeChild } from "./actions";
+import { addChild, changeWorld, removeChild, setBirthday } from "./actions";
 
 const ERRORS: Record<string, string> = {
   prenom: "Indique un prénom ou un surnom de 20 caractères au plus.",
   monde: "Choisis un monde pour ton enfant.",
   ajout: "L’enfant n’a pas pu être ajouté. Réessaie dans un instant.",
-  modification: "Le monde n’a pas pu être changé. Réessaie dans un instant.",
+  modification: "La modification n’a pas pu être enregistrée. Réessaie dans un instant.",
+  anniversaire: "Cette date d’anniversaire n’existe pas. Choisis un jour et un mois, ou laisse les deux vides.",
   suppression: "L’enfant n’a pas pu être retiré. Réessaie dans un instant.",
 };
 
@@ -57,7 +59,8 @@ export default async function Profil({
 
         {children.map((child) => {
           const world = WORLDS[child.world];
-          const progress = childProgress(child.world, counts[child.id] ?? 0);
+          const progress = childProgress(child, counts[child.id] ?? 0);
+          const sign = childSign(child);
           return (
             <article
               key={child.id}
@@ -102,19 +105,36 @@ export default async function Profil({
                   </div>
                 </div>
               </div>
+              <form action={setBirthday} className="mt-3 flex flex-col gap-2 rounded-2xl bg-card/70 p-3">
+                <input type="hidden" name="id" value={child.id} />
+                <p className="text-sm font-bold">Anniversaire</p>
+                <BirthdayFields day={child.birthDay} month={child.birthMonth} idPrefix={`anniv-${child.id}`} />
+                {sign ? (
+                  <p className="text-sm text-ink-muted">
+                    <span aria-hidden="true">{sign.symbol}</span> {sign.name} · {sign.tip}
+                  </p>
+                ) : (
+                  <p className="text-sm text-ink-muted">
+                    Avec sa date, la constellation de son signe devient son premier astre.
+                  </p>
+                )}
+                <button type="submit" className="w-fit rounded-full border border-outline-soft bg-card px-3 py-1.5 text-sm font-bold">
+                  Enregistrer l’anniversaire
+                </button>
+              </form>
               {progress.completed.length > 0 && (
                 <div className="mt-3">
                   <p className="text-sm text-ink-muted">
-                    Collection : {progress.completed.length} animal{progress.completed.length > 1 ? "ux" : ""}
+                    Collection : {progress.completed.length} constellation{progress.completed.length > 1 ? "s" : ""}
                   </p>
                   <ul className="mt-1 flex flex-wrap gap-1.5">
-                    {progress.completed.slice(0, 24).map((animal, index) => (
-                      <li key={`${animal}-${index}`} className="size-11">
+                    {progress.completed.slice(0, 24).map((shape, index) => (
+                      <li key={`${shape.name}-${index}`} className="size-11">
                         <ConstellationSvg
-                          shape={ANIMALS[animal]}
-                          lit={ANIMALS[animal].points.length}
+                          shape={shape}
+                          lit={shape.points.length}
                           color={child.color}
-                          label={ANIMALS[animal].name}
+                          label={shape.name}
                         />
                       </li>
                     ))}
@@ -137,6 +157,10 @@ export default async function Profil({
               className="rounded-2xl border-2 border-outline-soft bg-card px-3 py-2.5 text-lg"
             />
           </label>
+          <div className="flex flex-col gap-1">
+            <p className="text-sm text-ink-muted">Son anniversaire (facultatif)</p>
+            <BirthdayFields day={null} month={null} idPrefix="nouvel-enfant" />
+          </div>
           <fieldset>
             <legend className="text-sm text-ink-muted">Son monde</legend>
             <div className="mt-1 grid grid-cols-3 gap-2">

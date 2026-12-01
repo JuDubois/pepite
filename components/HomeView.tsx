@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { RHYTHMS, SUGGESTED_DURATION, SUGGESTED_RHYTHM } from "@/lib/breathing";
-import { WORLDS, childProgress, type Child } from "@/lib/children";
+import { WORLDS, childProgress, childSign, type Child } from "@/lib/children";
 import { GENTLE_QUOTES, PERIOD_TEXT, localDayKey, serenityLevel } from "@/lib/period";
 import { usePeriod } from "@/lib/use-period";
 import ConstellationSvg from "./ConstellationSvg";
@@ -20,6 +20,19 @@ type HomeViewProps = {
   kids: Child[];
   kidCounts: Record<string, number>;
 };
+
+// Enfants dont l’anniversaire tombe aujourd’hui ou dans les 3 jours passés.
+function recentBirthdays(kids: Child[], now: Date) {
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return kids.filter((kid) => {
+    if (!kid.birthMonth || !kid.birthDay) return false;
+    return [now.getFullYear(), now.getFullYear() - 1].some((year) => {
+      const birthday = new Date(year, kid.birthMonth! - 1, kid.birthDay!);
+      const daysSince = Math.round((startOfToday.getTime() - birthday.getTime()) / 86_400_000);
+      return daysSince >= 0 && daysSince <= 3;
+    });
+  });
+}
 
 // Série de jours où l’on a respiré ET noté une pépite. Comme dans le
 // prototype, un seul jour manqué ne casse pas la série ; deux, si.
@@ -80,6 +93,7 @@ export default function HomeView({
   const rhythm = period ? SUGGESTED_RHYTHM[period] : "46";
   const duration = period ? SUGGESTED_DURATION[period] : 1;
   const sparkCount = todayPepites.length;
+  const birthdays = period ? recentBirthdays(kids, now) : [];
 
   return (
     <>
@@ -139,6 +153,29 @@ export default function HomeView({
           </p>
         </div>
       )}
+
+      {birthdays.map((kid) => {
+        const sign = childSign(kid)!;
+        return (
+          <section
+            key={kid.id}
+            aria-labelledby={`anniversaire-${kid.id}`}
+            className="flex flex-col items-center gap-2 rounded-[28px] border border-[#F5E1A4] bg-[#FFF6DA] p-4 text-center text-[#3A2A10]"
+          >
+            <h2 id={`anniversaire-${kid.id}`} className="text-xl font-bold">
+              🎂 Anniversaire de {kid.name} !
+            </h2>
+            <div className="size-36">
+              <ConstellationSvg shape={sign} lit={sign.points.length} color={kid.color} label={`${sign.name}, en cadeau`} />
+            </div>
+            <p className="font-quote text-xl font-bold">
+              {sign.symbol} {sign.name} s’allume en cadeau.
+            </p>
+            <p className="font-quote text-lg italic">{sign.legend}</p>
+            <p className="text-sm">🔭 {sign.tip}</p>
+          </section>
+        );
+      })}
 
       {kids.length > 0 && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Filtrer par personne">
@@ -247,7 +284,7 @@ export default function HomeView({
           </h2>
           <ul className="grid grid-cols-2 gap-3">
             {kids.map((kid) => {
-              const progress = childProgress(kid.world, kidCounts[kid.id] ?? 0);
+              const progress = childProgress(kid, kidCounts[kid.id] ?? 0);
               return (
                 <li
                   key={kid.id}

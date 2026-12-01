@@ -74,8 +74,8 @@ Les écrans connectés sont dans `app/(app)/`, qui redirige vers `/connexion` sa
 - `/profil` : « Ma famille » (ajouter un enfant et son monde, changer de monde, retirer) et le compte ;
 - `/sanctuaire` (à venir).
 
-Chaque enfant a un monde (mer, forêt, jungle) et une suite d’animaux-constellations (`lib/children.ts`) : chaque pépite qui lui est dédiée allume une étoile ; un animal complet rejoint sa collection.
+Chaque enfant a un monde (mer, forêt, jungle) et une suite de constellations (`lib/children.ts`) : son signe du zodiaque d’abord s’il a un anniversaire (`lib/zodiac.ts`), puis les animaux de son monde. Chaque pépite qui lui est dédiée allume une étoile ; une constellation complète rejoint sa collection. Le jour de son anniversaire et les trois jours suivants, l’accueil lui offre la constellation de son signe.
 
 Les données sont dans Supabase, tables `pepites`, `breathing_sessions` et `children`. Sur un nouveau projet, exécuter dans le SQL Editor les fichiers de `supabase/migrations/` dans l’ordre. Les règles RLS limitent chaque compte à ses propres lignes ; une pépite ne peut viser qu’un enfant du même compte, et retirer un enfant supprime ses pépites.
 
-Prochaines étapes du prototype : anniversaires et constellations du zodiaque, constellations personnelles, défis de la semaine, check-in nuit et humeur, mode « journée dure », Sanctuaire et bilan.
+Prochaines étapes du prototype : anniversaire et constellations personnelles du parent, défis de la semaine, check-in nuit et humeur, mode « journée dure », Sanctuaire et bilan.

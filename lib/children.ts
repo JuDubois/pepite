@@ -1,3 +1,5 @@
+import { zodiacOf } from "./zodiac";
+
 // Enfants : chacun a un monde et une suite d’animaux-constellations.
 // Chaque pépite dédiée à un enfant allume une étoile de l’animal en cours ;
 // quand il est complet, il rejoint sa collection et le suivant commence.
@@ -9,6 +11,8 @@ export type Child = {
   name: string;
   world: WorldId;
   color: string;
+  birthMonth: number | null;
+  birthDay: number | null;
 };
 
 export type Shape = {
@@ -56,27 +60,36 @@ export const CHILD_FORMATS = [
   { name: "Une phrase à garder", prompt: "Une phrase ou un son de {k} que je veux garder :" },
 ];
 
-// Animaux de son monde d’abord, puis ceux des autres mondes.
-function animalSequence(world: WorldId): AnimalId[] {
-  return [world, ...WORLD_IDS.filter((id) => id !== world)].flatMap((id) => WORLDS[id].animals);
+export function childSign(child: Pick<Child, "birthMonth" | "birthDay">) {
+  return child.birthMonth && child.birthDay ? zodiacOf(child.birthMonth, child.birthDay) : null;
 }
 
-export function childProgress(world: WorldId, pepiteCount: number) {
-  const sequence = animalSequence(world);
-  const completed: AnimalId[] = [];
+// Son signe du zodiaque d’abord (s’il a un anniversaire), puis les animaux
+// de son monde, puis ceux des autres mondes. Le signe n’est pas répété.
+function shapeSequence(child: Pick<Child, "world" | "birthMonth" | "birthDay">) {
+  const animals: Shape[] = [child.world, ...WORLD_IDS.filter((id) => id !== child.world)]
+    .flatMap((id) => WORLDS[id].animals)
+    .map((id) => ANIMALS[id]);
+  const sign = childSign(child);
+  return { first: sign ? [sign as Shape] : [], loop: animals };
+}
+
+export function childProgress(child: Pick<Child, "world" | "birthMonth" | "birthDay">, pepiteCount: number) {
+  const { first, loop } = shapeSequence(child);
+  const at = (index: number) => (index < first.length ? first[index] : loop[(index - first.length) % loop.length]);
+  const completed: Shape[] = [];
   let remaining = pepiteCount;
   let index = 0;
 
-  while (remaining >= ANIMALS[sequence[index % sequence.length]].points.length) {
-    remaining -= ANIMALS[sequence[index % sequence.length]].points.length;
-    completed.push(sequence[index % sequence.length]);
+  while (remaining >= at(index).points.length) {
+    remaining -= at(index).points.length;
+    completed.push(at(index));
     index++;
   }
 
-  // Juste complété : on montre l’animal terminé plutôt qu’un nouveau vide.
+  // Juste complété : on montre la constellation terminée plutôt qu’une nouvelle vide.
   const justCompleted = pepiteCount > 0 && remaining === 0;
-  const current = justCompleted ? completed[completed.length - 1] : sequence[index % sequence.length];
-  const shape: Shape = ANIMALS[current];
+  const shape = justCompleted ? completed[completed.length - 1] : at(index);
 
   return {
     shape,
